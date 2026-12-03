@@ -1,6 +1,73 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
+<!--
+================================================================================
+SECTOR 00 : [ AGENT HEAD MANIFEST — FINAL AUTHORITATIVE ARCHITECTURE MAP ]
+================================================================================
+TIME STAMP (ISO-8601) : 2026-12-03T05:42:00-08:00
+SYSTEM IDENTITY       : Ai7 Instant Chat — v4.4.0-STANDALONE / seVenDB
+ARCHITECTURE          : 100% Standalone Single-File PWA HTML (Zero Build Deps)
+HOSTING TARGET        : Static Edge / Vercel (https://teams.workartgroup.com/) + Node WS Fallback
+DESIGN THEME          : Crisp Stone + Emerald Trust UI (Mobile-First Responsive)
+DATABASE CONTRACT     : IndexedDB "seVenDB" (capsule_bodies | analyzer_packages | permissions_geo)
+                        + BroadcastChannel("seVen_continuity_v1") + localStorage Continuity Mirror
+REAL-TIME TRANSPORT   : Dual Mesh — PeerJS WebRTC P2P Hub Election (Static/Vercel Live Chat)
+                        + Automatic WebSocket Upgrade (probed via /api/health when Express present)
+
+  1) WHY THIS FILE IS SINGLE-FILE STANDALONE (~2,200 LINES):
+     This file intentionally has ZERO build/framework dependencies (no React,
+     no bundler required) so it runs identically when uploaded as a single
+     index.html file to Vercel / GitHub Pages / CDN OR served via server.ts:
+     • Embedded CSS Design System   (SECTOR 02) — Stone/Emerald responsive layout
+     • HTML Shell, Sidebar & Modals (SECTOR 03) — Chat feed, Vault & Identity modals
+     • Dual P2P + WS Transport      (SECTOR 06) — Serverless WebRTC + /api/health WS
+     • Disk DB (seVenDB) & Vault    (SECTORS 05 & 08) — Capsules, Folders, JSON Sync
+     • Voice, Photo & Self-Destruct (SECTORS 07 & 08) — MediaRecorder, JPEG, Tom Cruise
+
+  2) INTERNAL SECTOR MAP (EXACT LINE INDEX — TOTAL: 2,191 LINES):
+     ┌───────────┬──────────────────────────────────────────────────┬────────────────┐
+     │ SECTOR    │ PURPOSE                                          │ LINES          │
+     ├───────────┼──────────────────────────────────────────────────┼────────────────┤
+     │ SECTOR 00 │ Agent Head Manifest (This Block)                 │ 0004 – 0067    │
+     │ SECTOR 01 │ Document Head, PWA Meta & Icons                  │ 0068 – 0085    │
+     │ SECTOR 02 │ Embedded CSS Design System (#ai7-master-theme)   │ 0086 – 0721    │
+     │ SECTOR 03 │ HTML Shell: Sidebar, Chat Main, Composer, Modals │ 0722 – 0992    │
+     │ SECTOR 04 │ State Constants, Profile Identity & Room Setup   │ 0993 – 1028    │
+     │ SECTOR 05 │ seVenDB Memory Engine (IDB + Mirror + BC)        │ 1029 – 1242    │
+     │ SECTOR 06 │ Dual Real-Time Transport (WS Probe + PeerJS P2P) │ 1243 – 1467    │
+     │ SECTOR 07 │ Self-Destruct (Tom Cruise), Voice & Photo UI     │ 1468 – 1927    │
+     │ SECTOR 08 │ Memory Vault Modal, Ingestion, Export & Bootstrap│ 1928 – 2191    │
+     └───────────┴──────────────────────────────────────────────────┴────────────────┘
+
+  3) RUNTIME EXTENSION & COGNITIVE ATTACHMENT HOOKS (AI7_HOOKS):
+     • Shared Runtime Bus    : Read `window.AI7_HOOKS`:
+         - `AI7_HOOKS.getUser()`         -> current device profile ({ id, ironId, name, avatar })
+         - `AI7_HOOKS.getRoomState()`    -> { roomId, roomName, activeUsers, messagesCount }
+         - `AI7_HOOKS.getMessages()`     -> active room message array
+         - `AI7_HOOKS.getMemoryStats()`  -> { capsules, sessions, packages, lastUpdatedAt }
+         - `AI7_HOOKS.sendPacket(pkt)`   -> dispatch message/event through active transport
+     • Disk Continuity Bus   : Open IndexedDB `seVenDB` (`capsule_bodies`,
+       `analyzer_packages`, `permissions_geo`) & subscribe to `BroadcastChannel("seVen_continuity_v1")`.
+
+  4) DOM CONTAINERS & MODALS (SECTOR 03):
+     • `#sidebar`            — Brand, Connection dot, Device ID card, seVenDB card, Rooms & Pair ID
+     • `#chat-feed`          — Real-time message stream (`#messages-container`) + `#connect-card`
+     • `#rec-bar`            — Live voice note recording indicator & timer
+     • `.composer`           — Tom Cruise self-destruct selector + attachments + mic + send bar
+     • `#identity-modal`     — Device ID (`#xxxxxx`) display name & avatar picker
+     • `#vault-modal`        — Shared Memory Vault (`Capsules | Continuity Sessions | 5-in-1 Packages`)
+     • `#drop-overlay`       — Global file/folder/JSON drag-and-drop ingestion overlay
+
+  5) SOVEREIGN TRUTH & ISOLATION PROTOCOL:
+     • ZERO MOCKING: Never fake peer presence, hardware metrics, or delivery receipts.
+     • SEVENTDB COMPATIBILITY: Never downgrade IndexedDB `seVenDB` or drop shared stores.
+     • ZERO STATIC 404 NOISE: WebSocket only opens if `/api/health` responds with JSON.
+================================================================================
+-->
+<!-- ==========================================================================
+     SECTOR 01 : DOCUMENT HEAD, PWA METADATA & ICONS
+     ========================================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ai7 — Lightweight Instant Chat &amp; Local Memory</title>
@@ -15,7 +82,11 @@
   <meta name="apple-mobile-web-app-title" content="Ai7" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <style>
+
+<!-- ==========================================================================
+     SECTOR 02 : EMBEDDED DESIGN SYSTEM (#ai7-master-theme)
+     ========================================================================== -->
+  <style id="ai7-master-theme">
     :root {
       --bg: #f5f5f4;
       --surface: #ffffff;
@@ -648,6 +719,10 @@
 </head>
 <body>
 
+<!-- ==========================================================================
+     SECTOR 03 : HTML SHELL, SIDEBAR, CHAT WORKSPACE, COMPOSER & MODALS
+     ========================================================================== -->
+
 <div class="drop-overlay" id="drop-overlay">
   <div style="font-size:38px;">📥</div>
   <div style="font-size:18px;font-weight:800;">Drop Files, Folders, or JSON Capsules</div>
@@ -916,7 +991,7 @@
   'use strict';
 
   // =========================================================================
-  // 1. CONSTANTS, PROFILE & ROOM STATE
+  // SECTOR 04 : CONSTANTS, DEVICE PROFILE & ROOM STATE
   // =========================================================================
   const USER_KEY = 'ai7_user_profile_v2';
   const ROOM_KEY = 'ai7_last_room_v2';
@@ -952,7 +1027,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // =========================================================================
-  // 2. PERSISTENT MEMORY ENGINE (seVenDB IndexedDB + localStorage + BroadcastChannel)
+  // SECTOR 05 : PERSISTENT MEMORY ENGINE (seVenDB + localStorage + BroadcastChannel)
   // =========================================================================
   const IDB_NAME = 'seVenDB';
   const IDB_STORE = 'capsule_bodies';
@@ -1166,7 +1241,7 @@
   }
 
   // =========================================================================
-  // 3. DUAL REAL-TIME TRANSPORT (WebSocket if Node server present + PeerJS WebRTC P2P for Vercel)
+  // SECTOR 06 : DUAL REAL-TIME TRANSPORT (WebSocket Probe + PeerJS WebRTC P2P)
   // =========================================================================
   let ws = null;
   let wsConnected = false;
@@ -1391,7 +1466,7 @@
   };
 
   // =========================================================================
-  // 4. SELF-DESTRUCT (TOM CRUISE) + RENDERING
+  // SECTOR 07 : SELF-DESTRUCT (TOM CRUISE), MESSAGE RENDERER, ROOMS & VOICE
   // =========================================================================
   const scheduledDestructs = new Set();
   const scheduleClientSelfDestruct = (msg) => {
@@ -1851,7 +1926,7 @@
   };
 
   // =========================================================================
-  // 7. MEMORY VAULT INGESTION, EXPORT & MODAL
+  // SECTOR 08 : MEMORY VAULT, INGESTION, EXPORT, AI7_HOOKS & BOOTSTRAP
   // =========================================================================
   const addCapsule = async (name, content) => {
     const txt = String(content || '');
@@ -2088,8 +2163,16 @@
   };
 
   // =========================================================================
-  // 8. BOOTSTRAP
+  // BOOTSTRAP & GLOBAL EXTENSION BUS (AI7_HOOKS)
   // =========================================================================
+  window.AI7_HOOKS = {
+    getUser: () => ({ ...user }),
+    getRoomState: () => ({ roomId, roomName, activeUsers: [...activeUsers], messagesCount: messages.length }),
+    getMessages: () => [...messages],
+    getMemoryStats: () => ({ capsules: capsules.length, sessions: sessions.length, packages: factoryPackages.length, lastUpdatedAt }),
+    sendPacket
+  };
+
   updateIdentityUI();
   updateMemoryBadges();
   $('hdr-room-name').textContent = roomName;
