@@ -1,0 +1,2988 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<!--
+================================================================================
+SECTOR 00 : [ AGENT HEAD MANIFEST — FINAL AUTHORITATIVE ARCHITECTURE MAP ]
+================================================================================
+TIME STAMP (ISO-8601) : 2026-12-04T06:06:00-08:00
+SYSTEM IDENTITY       : Ai7 Instant Chat — v4.5.0-STANDALONE / seVenDB
+ARCHITECTURE          : 100% Standalone Single-File PWA HTML (Zero Build Deps)
+HOSTING TARGET        : Static Edge / Vercel (https://teams.workartgroup.com/) + Node WS Fallback
+DESIGN THEME          : Crisp Stone + Emerald Trust UI (Mobile-First Responsive)
+DATABASE CONTRACT     : IndexedDB "seVenDB" (capsule_bodies | analyzer_packages | permissions_geo)
+                        + BroadcastChannel("seVen_continuity_v1") + localStorage Continuity Mirror
+REAL-TIME TRANSPORT   : Dual Mesh — PeerJS WebRTC P2P + 8-STUN Voice Call + ntfy SSE Signaling
+                        + Automatic WebSocket Upgrade (probed via /api/health when Express present)
+
+  1) WHY THIS FILE IS SINGLE-FILE STANDALONE (~2,989 LINES):
+     This file intentionally has ZERO build/framework dependencies (no React,
+     no bundler required) so it runs identically when uploaded as a single
+     index.html file to Vercel / GitHub Pages / CDN OR served via server.ts:
+     • Embedded CSS Design System   (SECTOR 02) — Stone/Emerald responsive layout
+     • HTML Shell, Sidebar & Modals (SECTOR 03) — Chat feed, Call bars, Factory & Room modals
+     • Dual P2P + Encrypted Calls   (SECTORS 06 & 06.B) — WebRTC P2P + 8-STUN Voice & AES-GCM
+     • Disk DB (seVenDB) & Factory  (SECTORS 05, 08, 08.B) — Capsules, AI Agent & 5-in-1 Analyzer
+     • Voice, Photo & Self-Destruct (SECTORS 07 & 08) — MediaRecorder, JPEG, Tom Cruise
+
+  2) INTERNAL SECTOR MAP (EXACT LINE INDEX — TOTAL: 2,989 LINES):
+     ┌───────────┬──────────────────────────────────────────────────┬────────────────┐
+     │ SECTOR    │ PURPOSE                                          │ LINES          │
+     ├───────────┼──────────────────────────────────────────────────┼────────────────┤
+     │ SECTOR 00 │ Agent Head Manifest (This Block)                 │ 0004 – 0072    │
+     │ SECTOR 01 │ Document Head, PWA Meta & Icons                  │ 0073 – 0090    │
+     │ SECTOR 02 │ Embedded CSS Design System (#ai7-master-theme)   │ 0091 – 0819    │
+     │ SECTOR 03 │ HTML Shell: Sidebar, Chat Main, Composer, Modals │ 0820 – 1190    │
+     │ SECTOR 04 │ State Constants, Profile Identity & Room Setup   │ 1191 – 1298    │
+     │ SECTOR 05 │ seVenDB Memory Engine (IDB + Mirror + BC)        │ 1299 – 1512    │
+     │ SECTOR 06 │ Dual Real-Time Transport (WS Probe + PeerJS P2P) │ 1513 – 1771    │
+     │ SECTOR 06.B│ Live P2P Encrypted Voice Call Engine (8-STUN)   │ 1772 – 1965    │
+     │ SECTOR 07 │ Self-Destruct (Tom Cruise), Voice & Photo UI     │ 1966 – 2520    │
+     │ SECTOR 08 │ Memory Vault Modal, Ingestion, Export & Bootstrap│ 2521 – 2710    │
+     │ SECTOR 08.B│ 5-in-1 Factory Engine (seVen.analyzer.5d.v1) & AI│ 2711 – 2989    │
+     └───────────┴──────────────────────────────────────────────────┴────────────────┘
+
+  3) RUNTIME EXTENSION & COGNITIVE ATTACHMENT HOOKS (AI7_HOOKS):
+     • Shared Runtime Bus    : Read `window.AI7_HOOKS`:
+         - `AI7_HOOKS.getUser()`         -> current device profile ({ id, ironId, name, avatar })
+         - `AI7_HOOKS.getRoomState()`    -> { roomId, roomName, activeUsers, messagesCount }
+         - `AI7_HOOKS.getMessages()`     -> active room message array
+         - `AI7_HOOKS.getMemoryStats()`  -> { capsules, sessions, packages, lastUpdatedAt }
+         - `AI7_HOOKS.sendPacket(pkt)`   -> dispatch message/event through active transport
+     • Disk Continuity Bus   : Open IndexedDB `seVenDB` (`capsule_bodies`,
+       `analyzer_packages`, `permissions_geo`) & subscribe to `BroadcastChannel("seVen_continuity_v1")`.
+
+  4) DOM CONTAINERS & MODALS (SECTOR 03):
+     • `#sidebar`            — Brand, Connection dot, Device ID, seVenDB, Rooms & Private Room button
+     • `#chat-feed`          — Real-time stream (`#messages-container`), Call bars & `#connect-card`
+     • `#rec-bar`            — Live voice note recording indicator & timer
+     • `.composer`           — Tom Cruise timer, Ask AI, Attachments, Mic & Send bar
+     • `#identity-modal`     — Device ID (`#xxxxxx`) display name & avatar picker
+     • `#vault-modal`        — Shared Memory Vault (`Capsules | Continuity Sessions | 5-in-1 Packages`)
+     • `#private-room-modal` — Create password-protected AES-GCM private room & invite link
+     • `#unlock-room-modal`  — Password prompt to unlock encrypted private rooms
+     • `#factory-modal`      — 5-in-1 Factory (`seVen.analyzer.5d.v1`) inspector & JSON export
+     • `#drop-overlay`       — Global file/folder/JSON drag-and-drop ingestion overlay
+
+  5) SOVEREIGN TRUTH & ISOLATION PROTOCOL:
+     • ZERO MOCKING: Never fake peer presence, hardware metrics, or delivery receipts.
+     • SEVENTDB COMPATIBILITY: Never downgrade IndexedDB `seVenDB` or drop shared stores.
+     • ZERO STATIC 404 NOISE: WebSocket only opens if `/api/health` responds with JSON.
+================================================================================
+-->
+<!-- ==========================================================================
+     SECTOR 01 : DOCUMENT HEAD, PWA METADATA & ICONS
+     ========================================================================== -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ai7 — Lightweight Instant Chat &amp; Local Memory</title>
+  <meta name="description" content="Single-file PWA instant messaging with WebRTC device-to-device chat, voice notes, compressed photos, Tom Cruise self-destruct mode, and persistent seVenDB memory." />
+  <meta property="og:title" content="Ai7 — Lightweight Instant Chat &amp; Local Memory" />
+  <meta property="og:description" content="Single-file PWA instant messaging with WebRTC device-to-device chat, voice notes, compressed photos, Tom Cruise self-destruct mode, and persistent seVenDB memory." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ai7" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+<!-- ==========================================================================
+     SECTOR 02 : EMBEDDED DESIGN SYSTEM (#ai7-master-theme)
+     ========================================================================== -->
+  <style id="ai7-master-theme">
+    :root {
+      --bg: #f5f5f4;
+      --surface: #ffffff;
+      --surface-alt: #fafaf9;
+      --surface-chat: #f4f1ea;
+      --border: #e7e5e4;
+      --border-strong: #d6d3d1;
+      --ink: #1c1917;
+      --muted: #78716c;
+      --emerald: #047857;
+      --emerald-dark: #065f46;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button, input, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.25); border-radius: 999px; }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      height: 100dvh;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 310px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      gap: 12px;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 2px;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 35;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+        box-shadow: 12px 0 30px rgba(0, 0, 0, 0.18);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .mobile-only { display: inline-flex !important; }
+    }
+    .mobile-only { display: none; }
+
+    /* Brand & Cards */
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-left { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--emerald);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25);
+    }
+    .brand-title { font-size: 16px; font-weight: 800; margin: 0; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+      background: var(--amber);
+    }
+    .dot.live { background: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
+    .dot.offline { background: var(--rose); }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px;
+      background: var(--surface-alt);
+    }
+    .card-emerald {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft);
+    }
+
+    .id-card {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.2s;
+    }
+    .id-card:hover { border-color: var(--emerald); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--emerald); color: #fff; }
+    .btn-primary:hover { background: var(--emerald-dark); }
+    .btn-dark { background: var(--ink); color: #fff; width: 100%; }
+    .btn-dark:hover { background: #292524; }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border-strong); color: var(--ink); }
+    .btn-outline:hover { background: var(--surface-alt); border-color: var(--emerald); }
+    .btn-danger { background: var(--rose-soft); border: 1px solid #fecdd3; color: var(--rose); }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 9px; }
+
+    .input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+    }
+    .input:focus { border-color: var(--emerald); }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+
+    .room-item {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 10px 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .room-item:hover { border-color: #6ee7b7; background: var(--surface-alt); }
+    .room-item.active {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      box-shadow: 0 0 0 1px rgba(4, 120, 87, 0.18);
+    }
+
+    /* Main Chat Area */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+      background: var(--surface-chat);
+      position: relative;
+    }
+
+    .chat-header {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-pill {
+      margin: 0 auto;
+      max-width: 480px;
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      color: #78350f;
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .connect-card {
+      margin: 2px auto;
+      max-width: 500px;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 100%;
+    }
+    .msg-row.own { align-items: flex-end; }
+    .msg-row.peer { align-items: flex-start; }
+    .msg-row.system { align-items: center; }
+
+    .msg-sender {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+      padding: 0 4px;
+    }
+
+    .bubble {
+      max-width: min(85%, 440px);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+      white-space: pre-wrap;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .msg-row.own .bubble {
+      background: var(--emerald);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-row.peer .bubble {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-row.system .bubble {
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #064e3b;
+      font-size: 12px;
+      max-width: 520px;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      font-size: 10px;
+      margin-top: 4px;
+      opacity: 0.78;
+    }
+
+    .destruct-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fde047;
+    }
+    .msg-row.peer .destruct-banner {
+      color: var(--rose);
+      border-bottom-color: var(--border);
+    }
+
+    .destroyed-pill {
+      background: var(--rose-soft);
+      border: 1px solid #fecdd3;
+      color: var(--rose);
+      font-size: 11.5px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    /* Voice Player */
+    .voice-card {
+      max-width: min(88%, 340px);
+      width: 300px;
+      border-radius: 16px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg-row.own .voice-card { background: #065f46; color: #ecfdf5; }
+    .msg-row.peer .voice-card { background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
+
+    .voice-controls { display: flex; align-items: center; gap: 10px; }
+    .play-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .msg-row.own .play-btn { background: #34d399; color: #022c22; }
+    .msg-row.peer .play-btn { background: var(--emerald); color: #fff; }
+
+    .wave-bars {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 26px;
+    }
+    .wave-bar {
+      flex: 1;
+      border-radius: 99px;
+      background: rgba(120, 113, 108, 0.35);
+      min-height: 4px;
+    }
+    .msg-row.own .wave-bar { background: rgba(255, 255, 255, 0.35); }
+    .wave-bar.played { background: #059669; }
+    .msg-row.own .wave-bar.played { background: #a7f3d0; }
+
+    .photo-card {
+      max-width: min(85%, 360px);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #1c1917;
+    }
+    .photo-card img { display: block; max-height: 280px; width: 100%; object-fit: cover; }
+    .photo-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 11px;
+      font-size: 11px;
+      color: #fff;
+      background: rgba(28, 25, 23, 0.9);
+    }
+
+    /* Footer Composer */
+    .composer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+    .destruct-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+    .seg-group {
+      display: flex;
+      gap: 3px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+    }
+    .seg-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+    .seg-btn.active-danger { background: var(--rose); color: #fff; }
+
+    .input-row { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { border-color: var(--emerald); background: var(--emerald-soft); }
+    .chat-input {
+      flex: 1;
+      height: 42px;
+      border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      padding: 0 14px;
+      font-size: 14px;
+      outline: none;
+    }
+    .chat-input:focus { border-color: var(--emerald); background: var(--surface); }
+
+    /* Recording Overlay */
+    .rec-bar {
+      display: none;
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 92px;
+      background: #1c1917;
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 25;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
+    }
+    .rec-bar.open { display: flex; }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 10, 9, 0.6);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      background: var(--surface);
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-alt);
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .avatar-opt {
+      height: 42px;
+      border-radius: 12px;
+      background: var(--bg);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar-opt.selected { background: var(--emerald); color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--emerald); }
+
+    .cap-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cap-snippet {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      color: var(--muted);
+      max-height: 84px;
+      overflow: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Drag & Drop Overlay */
+    .drop-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(12, 10, 9, 0.86);
+      border: 4px dashed #34d399;
+      color: #fff;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+      padding: 20px;
+    }
+    .drop-overlay.open { display: flex; }
+
+    .offline-banner {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 70;
+      background: var(--amber);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+    }
+    .offline-banner.open { display: block; }
+
+    /* Call Bars & Toast */
+    .call-banner {
+      display: none;
+      padding: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      z-index: 12;
+    }
+    .call-banner.incoming {
+      display: flex;
+      background: linear-gradient(90deg, #065f46, #047857);
+      color: #fff;
+    }
+    .call-banner.active {
+      display: flex;
+      background: #1c1917;
+      color: #ecfdf5;
+    }
+    .call-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 22px;
+      padding: 0 6px;
+    }
+    .call-bar-tick {
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: #34d399;
+      transition: height 0.08s ease;
+    }
+
+    .msg-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .msg-act-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .msg-act-chip:hover { color: var(--emerald-dark); border-color: var(--emerald); background: var(--emerald-soft); }
+
+    .msg-row.ai .bubble {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--emerald-border);
+      box-shadow: 0 2px 10px rgba(4, 120, 87, 0.07);
+      border-bottom-left-radius: 4px;
+    }
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--emerald-dark);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+    }
+
+    .toast-bar {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: #1c1917;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+    .toast-bar.open { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- ==========================================================================
+     SECTOR 03 : HTML SHELL, SIDEBAR, CHAT WORKSPACE, COMPOSER & MODALS
+     ========================================================================== -->
+
+<div class="drop-overlay" id="drop-overlay">
+  <div style="font-size:38px;">📥</div>
+  <div style="font-size:18px;font-weight:800;">Drop Files, Folders, or JSON Capsules</div>
+  <div style="font-size:12px;color:#d6d3d1;">Saved directly to your local seVenDB shared memory vault</div>
+</div>
+
+<div class="offline-banner" id="offline-banner">
+  Offline Mode — Messages &amp; capsules are stored locally in seVenDB
+</div>
+
+<div class="app-shell">
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-scroll">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-logo">Ai7</div>
+          <div>
+            <h1 class="brand-title">Ai7</h1>
+            <div class="brand-sub">Lightweight Instant Chat</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm mobile-only" id="close-sidebar-btn" aria-label="Close menu">✕</button>
+      </div>
+
+      <!-- Connection Status -->
+      <div class="status-strip">
+        <div style="display:flex;align-items:center;">
+          <span class="dot" id="conn-dot"></span>
+          <span id="conn-label">Connecting P2P...</span>
+        </div>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--muted);" id="transport-badge">seVenDB</span>
+      </div>
+
+      <!-- PWA Install button (visible when installable) -->
+      <button class="btn btn-primary" id="pwa-install-btn" style="display:none;width:100%;">
+        Install Ai7 App on Device
+      </button>
+
+      <!-- Device Identity Card -->
+      <div class="card id-card" id="open-identity-btn" title="Edit name or avatar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <span id="my-avatar" style="font-size:24px;">👤</span>
+          <div style="min-width:0;">
+            <div id="my-name" style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">New User</div>
+            <div id="my-iron-id" style="font-size:10.5px;font-family:var(--mono);color:var(--muted);">Device ID: #000000</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" id="copy-my-id-btn" type="button">Copy ID</button>
+      </div>
+
+      <!-- Shared Memory Card (seVenDB) -->
+      <div class="card card-emerald" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:12px;font-weight:800;color:#064e3b;">Memory Line (seVenDB)</span>
+          <span id="mem-counts-badge" style="font-family:var(--mono);font-size:10px;font-weight:700;background:#fff;border:1px solid var(--emerald-border);padding:2px 7px;border-radius:99px;color:var(--emerald);">0 cap / 1 sess</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-primary" id="open-vault-btn" style="flex:1;padding:6px 10px;font-size:11.5px;">Open Vault</button>
+          <button class="btn btn-outline btn-sm" id="sync-mem-btn" title="Sync memory">🔄</button>
+          <button class="btn btn-outline btn-sm" id="export-mem-btn" title="Export JSON backup">💾</button>
+        </div>
+      </div>
+
+      <!-- Create Private Room -->
+      <button class="btn btn-dark" id="new-private-room-btn">
+        + New Private Room &amp; Password
+      </button>
+      <div id="room-created-notice" style="display:none;font-size:11px;font-weight:600;color:var(--emerald-dark);background:var(--emerald-soft);border:1px solid var(--emerald-border);padding:7px 10px;border-radius:10px;"></div>
+
+      <!-- Search Rooms -->
+      <input class="input" id="room-search-input" type="text" placeholder="Search chat rooms..." />
+
+      <!-- Channels List -->
+      <div class="section-label">
+        <span>Chat Channels</span>
+        <span style="text-transform:none;color:var(--emerald);background:var(--emerald-soft);padding:2px 7px;border-radius:99px;font-size:10px;">Free &amp; P2P</span>
+      </div>
+      <div id="rooms-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+      <!-- Direct Pairing by Device ID or Room Code -->
+      <div class="card" style="display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:12px;font-weight:700;">Pair by Device ID or Room Code</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.35;">
+          Enter your friend&apos;s 6-digit Device ID (both enter each other&apos;s ID) or any shared Room Code:
+        </div>
+        <form id="pair-form" style="display:flex;gap:6px;">
+          <input class="input" id="pair-input" type="text" placeholder="e.g. 849210 or TALK-101" style="font-family:var(--mono);font-size:12px;" />
+          <button class="btn btn-primary btn-sm" type="submit">Join</button>
+        </form>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:10px;text-align:center;">
+      <div style="font-size:11px;font-weight:600;color:var(--muted);">Device-to-Device • Persistent seVenDB</div>
+      <div style="font-size:10px;color:#a8a29e;margin-top:2px;">1-File Standalone App • Self-Destruct • Offline Memory</div>
+    </div>
+  </aside>
+
+  <!-- Main Chat Pane -->
+  <main class="main">
+    <header class="chat-header">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button class="btn btn-outline btn-sm mobile-only" id="open-sidebar-btn" aria-label="Open menu">☰</button>
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span id="hdr-room-name" style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">General Chat (Main)</span>
+            <span id="hdr-room-id" style="font-family:var(--mono);font-size:11px;background:var(--bg);border:1px solid var(--border);padding:2px 7px;border-radius:7px;color:var(--muted);">#GENERAL</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin-top:2px;flex-wrap:wrap;">
+            <span id="hdr-online-info" style="color:var(--emerald);font-weight:700;">1 online</span>
+            <span>•</span>
+            <button id="copy-room-link-btn" class="btn btn-sm" style="background:var(--emerald-soft);border:1px solid var(--emerald-border);color:var(--emerald-dark);padding:2px 8px;">
+              Invite / Copy Link
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" id="call-btn" title="Start encrypted P2P live voice call">
+          📞 Call
+        </button>
+        <button class="btn btn-outline btn-sm" id="hdr-factory-btn" title="Send current thread/notebook to 5-in-1 Factory">
+          🏭 Factory 5D
+        </button>
+        <button class="btn btn-outline btn-sm" id="hdr-vault-btn" style="background:var(--emerald-soft);border-color:var(--emerald-border);color:var(--emerald-dark);">
+          Memory (<span id="hdr-cap-count">0</span>)
+        </button>
+        <button class="btn btn-outline btn-sm" id="hdr-profile-btn">
+          <span id="hdr-avatar">👤</span>
+          <span id="hdr-name" style="max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">New User</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Incoming & Active P2P Voice Call Banners -->
+    <div class="call-banner" id="incoming-call-bar">
+      <span>🔔 Incoming Encrypted P2P Voice Call on this room!</span>
+      <div style="display:flex;gap:7px;">
+        <button class="btn btn-sm" id="call-accept-btn" style="background:#34d399;color:#022c22;">🟢 Accept &amp; Talk</button>
+        <button class="btn btn-danger btn-sm" id="call-reject-btn">🔴 Decline</button>
+      </div>
+    </div>
+    <div class="call-banner" id="active-call-bar">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="dot live"></span>
+        <span id="call-state-label">P2P Voice Connected</span>
+        <span id="call-duration" style="font-family:var(--mono);font-size:11.5px;color:#34d399;">00:00</span>
+        <div class="call-meter" id="call-meter"></div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" id="call-mute-btn" style="background:#292524;border-color:#44403c;color:#fff;">🎙️ Mute</button>
+        <button class="btn btn-danger btn-sm" id="call-hangup-btn">🔴 End Call</button>
+      </div>
+    </div>
+    <audio id="remote-call-audio" autoplay playsinline></audio>
+
+    <div class="chat-feed" id="chat-feed">
+      <div class="info-pill">
+        Direct device-to-device messaging • Local continuity powered by <span style="font-family:var(--mono);font-weight:700;">seVenDB</span>
+      </div>
+      <div class="connect-card" id="connect-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <strong style="font-size:12.5px;">Ready to chat with someone else?</strong>
+          <span id="card-my-id" style="font-family:var(--mono);font-size:10.5px;background:var(--bg);padding:2px 7px;border-radius:6px;color:var(--muted);">Your ID: #000000</span>
+        </div>
+        <div style="color:var(--muted);">
+          1. Click <strong>Copy Room Link</strong> and send it via WhatsApp, SMS, or email — anyone who opens it joins this live room immediately.<br/>
+          2. Or swap 6-digit <strong>Device IDs</strong> and enter theirs in the sidebar to pair 1-on-1.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;">
+          <button class="btn btn-primary btn-sm" id="card-copy-link-btn">Copy Room Link</button>
+          <button class="btn btn-outline btn-sm mobile-only" id="card-open-sidebar-btn">Open Rooms &amp; Pair ID</button>
+        </div>
+      </div>
+      <div id="messages-container" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+
+    <!-- Recording Bar -->
+    <div class="rec-bar" id="rec-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="width:12px;height:12px;border-radius:50%;background:var(--rose);display:inline-block;"></span>
+        <div>
+          <div id="rec-timer" style="font-family:var(--mono);font-weight:800;font-size:13px;">0:00</div>
+          <div style="font-size:11px;color:#a8a29e;">Recording voice note...</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-danger btn-sm" id="rec-cancel-btn">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="rec-send-btn">Send Voice</button>
+      </div>
+    </div>
+
+    <!-- Composer Footer -->
+    <footer class="composer">
+      <div class="destruct-bar">
+        <span style="font-weight:700;color:var(--muted);">💣 Self-Destruct (Tom Cruise):</span>
+        <div class="seg-group" id="destruct-group">
+          <button class="seg-btn active" data-sec="0">Off</button>
+          <button class="seg-btn" data-sec="10">10s</button>
+          <button class="seg-btn" data-sec="30">30s</button>
+          <button class="seg-btn" data-sec="60">1m</button>
+        </div>
+      </div>
+      <form class="input-row" id="send-form">
+        <button class="icon-btn" type="button" id="attach-mem-btn" title="Save file into seVenDB memory capsule">📎</button>
+        <button class="icon-btn" type="button" id="attach-photo-btn" title="Send compressed photo">🖼️</button>
+        <button class="icon-btn" type="button" id="mic-btn" title="Record voice note" style="background:var(--emerald-soft);border-color:var(--emerald-border);">🎙️</button>
+        <input class="chat-input" id="msg-input" type="text" placeholder="Type message, notebook note, or @ai question... (drag files to save)" autocomplete="off" />
+        <button class="btn btn-outline" type="button" id="ask-ai-btn" style="height:42px;padding:0 12px;border-color:var(--emerald);color:var(--emerald-dark);background:var(--emerald-soft);" title="Send to AI Agent (uses room + seVenDB memory)">✨ Ask AI</button>
+        <button class="btn btn-primary" type="submit" style="height:42px;padding:0 16px;">Send</button>
+      </form>
+      <input type="file" id="hidden-mem-file" style="display:none;" />
+      <input type="file" id="hidden-photo-file" accept="image/*" style="display:none;" />
+    </footer>
+  </main>
+</div>
+
+<!-- Identity Modal -->
+<div class="modal-backdrop" id="identity-modal">
+  <div class="modal" style="max-width:430px;">
+    <div class="modal-head">
+      <div>
+        <div style="font-size:15px;font-weight:800;">Device Identity (Device-to-Device)</div>
+        <div style="font-size:11px;color:var(--muted);">Direct chat with zero sign-up friction</div>
+      </div>
+      <button class="btn btn-outline btn-sm" id="close-id-modal">✕</button>
+    </div>
+    <form class="modal-body" id="identity-form">
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:11px;color:var(--muted);font-weight:600;">Your Unique Device ID</div>
+          <div id="modal-iron-id" style="font-family:var(--mono);font-size:15px;font-weight:800;">#000000</div>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" id="modal-copy-id">Copy ID</button>
+      </div>
+      <div>
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Display Name</label>
+        <input class="input" id="modal-name-input" type="text" required placeholder="Enter your name..." />
+      </div>
+      <div>
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Choose Avatar</label>
+        <div class="avatar-grid" id="avatar-grid"></div>
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;padding:11px;">Save &amp; Continue</button>
+    </form>
+  </div>
+</div>
+
+<!-- Memory Vault Modal (seVenDB) -->
+<div class="modal-backdrop" id="vault-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div style="font-size:15px;font-weight:800;">Shared Memory Vault (seVenDB)</div>
+        <div style="font-size:11px;color:var(--muted);">IndexedDB continuity, capsules, folder ingestion &amp; JSON sync</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" id="vault-sync-btn">Sync</button>
+        <button class="btn btn-outline btn-sm" id="close-vault-modal">✕</button>
+      </div>
+    </div>
+    <div style="padding:10px 18px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;background:var(--surface-alt);">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" id="v-attach-file">Attach File</button>
+        <button class="btn btn-outline btn-sm" id="v-attach-folder">Ingest Folder</button>
+        <button class="btn btn-outline btn-sm" id="v-import-json">Import JSON</button>
+      </div>
+      <button class="btn btn-primary btn-sm" id="v-export-json">Export Memory (.json)</button>
+      <input type="file" id="v-file-in" style="display:none;" />
+      <input type="file" id="v-folder-in" webkitdirectory multiple style="display:none;" />
+      <input type="file" id="v-json-in" accept=".json" style="display:none;" />
+    </div>
+    <div class="modal-body">
+      <div id="vault-status" style="display:none;font-size:12px;background:var(--emerald-soft);border:1px solid var(--emerald-border);color:var(--emerald-dark);padding:8px 11px;border-radius:10px;"></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm btn-primary" id="tab-capsules">Capsules</button>
+        <button class="btn btn-sm btn-outline" id="tab-sessions">Continuity Sessions</button>
+        <button class="btn btn-sm btn-outline" id="tab-factory">5-in-1 Packages</button>
+      </div>
+      <input class="input" id="vault-search" type="text" placeholder="Search saved capsules, sessions, or packages..." />
+      <div id="vault-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Private Room + Password Modal -->
+<div class="modal-backdrop" id="private-room-modal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <div>
+        <div style="font-size:15px;font-weight:800;">Create Private Room &amp; Invite Link</div>
+        <div style="font-size:11px;color:var(--muted);">Optional password encrypts all messages end-to-end</div>
+      </div>
+      <button class="btn btn-outline btn-sm" id="close-priv-modal">✕</button>
+    </div>
+    <form class="modal-body" id="priv-room-form">
+      <div>
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Room Title (optional)</label>
+        <input class="input" id="priv-room-title" type="text" placeholder="e.g. Private Room with Mohammed" />
+      </div>
+      <div>
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Room Password (optional 🔒)</label>
+        <input class="input" id="priv-room-pass" type="password" placeholder="Leave blank for open link, or set password..." />
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;padding:11px;">Create Room &amp; Copy Link</button>
+    </form>
+  </div>
+</div>
+
+<!-- Unlock Locked Room Modal -->
+<div class="modal-backdrop" id="unlock-room-modal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head">
+      <div>
+        <div style="font-size:15px;font-weight:800;">🔒 Password-Protected Room</div>
+        <div style="font-size:11px;color:var(--muted);" id="unlock-room-label">Enter room password to decrypt messages</div>
+      </div>
+      <button class="btn btn-outline btn-sm" id="close-unlock-modal">✕</button>
+    </div>
+    <form class="modal-body" id="unlock-room-form">
+      <input class="input" id="unlock-pass-input" type="password" required placeholder="Enter room password..." />
+      <div id="unlock-err" style="display:none;color:var(--rose);font-size:11.5px;font-weight:700;">Incorrect password. Try again.</div>
+      <button class="btn btn-primary" type="submit" style="width:100%;padding:11px;">Unlock Private Room</button>
+    </form>
+  </div>
+</div>
+
+<!-- 5-in-1 Factory Inspector Modal -->
+<div class="modal-backdrop" id="factory-modal">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head">
+      <div>
+        <div style="font-size:15px;font-weight:800;">🏭 5-in-1 Factory Package (seVen.analyzer.5d.v1)</div>
+        <div style="font-size:11px;color:var(--muted);" id="factory-pkg-meta">Saved to seVenDB analyzer_packages</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-primary btn-sm" id="factory-dl-btn">⬇ Download JSON</button>
+        <button class="btn btn-outline btn-sm" id="close-factory-modal">✕</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;" id="factory-dim-tabs">
+        <button class="btn btn-sm btn-primary" data-dim="chat_arc">💬 Dialogue Arc</button>
+        <button class="btn btn-sm btn-outline" data-dim="executive">⚡ Executive</button>
+        <button class="btn btn-sm btn-outline" data-dim="deep">🧬 Structural</button>
+        <button class="btn btn-sm btn-outline" data-dim="actions">📋 Actions</button>
+        <button class="btn btn-sm btn-outline" data-dim="entities">🔍 Entities</button>
+      </div>
+      <pre id="factory-dim-content" style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--sans);font-size:12.5px;line-height:1.55;background:var(--surface-alt);border:1px solid var(--border);border-radius:14px;padding:12px;max-height:52vh;overflow-y:auto;"></pre>
+    </div>
+  </div>
+</div>
+
+<div class="toast-bar" id="toast-bar"></div>
+
+<!-- PeerJS for Serverless WebRTC Device-to-Device Chat across Vercel / Static Hosts -->
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // SECTOR 04 : CONSTANTS, DEVICE PROFILE & ROOM STATE
+  // =========================================================================
+  const USER_KEY = 'ai7_user_profile_v2';
+  const ROOM_KEY = 'ai7_last_room_v2';
+  const LOCKS_KEY = 'ai7_room_locks_v1';
+  const AVATARS = ['👤', '😎', '⚡', '🌟', '🕊️', '🌿', '☕', '🚀', '💎', '🎨', '🌙', '🎧'];
+  const DEFAULT_ROOMS = [
+    { id: 'NOTEBOOK', name: '📓 My AI Notebook', desc: 'Personal notes + AI Agent + 5-in-1 Factory pipeline' },
+    { id: 'GENERAL', name: 'General Chat (Main)', desc: 'Open instant chat — text, voice calls & notes' },
+    { id: 'DIRECT-101', name: 'Private Direct Room', desc: 'Fast private room with Tom Cruise self-destruct' },
+    { id: 'MEDIA-VAULT', name: 'Voice & Media Vault', desc: 'Lightweight voice notes and compressed photos' }
+  ];
+
+  let user = (() => {
+    try {
+      const c = localStorage.getItem(USER_KEY);
+      if (c) return JSON.parse(c);
+    } catch (_) {}
+    const iron = String(Math.floor(100000 + Math.random() * 900000));
+    const fresh = { id: 'dev-' + iron, ironId: iron, name: 'New User', avatar: '👤' };
+    try { localStorage.setItem(USER_KEY, JSON.stringify(fresh)); } catch (_) {}
+    return fresh;
+  })();
+
+  const urlParams = new URLSearchParams(window.location.search);
+  let roomId = (urlParams.get('room') || localStorage.getItem(ROOM_KEY) || 'GENERAL').toUpperCase();
+  let roomName = DEFAULT_ROOMS.find(r => r.id === roomId)?.name || (roomId === 'GENERAL' ? 'General Chat (Main)' : `Room (#${roomId})`);
+
+  let messages = [];
+  let activeUsers = [];
+  let selfDestructSec = 0;
+  let roomSearch = '';
+  let vaultTab = 'capsules';
+  let serverHealth = { ok: false, aiAvailable: false };
+
+  const roomPasswords = {}; // active raw passwords in RAM for AES-GCM decrypt/encrypt
+  const roomLockHashes = (() => {
+    try { return JSON.parse(localStorage.getItem(LOCKS_KEY) || '{}'); } catch (_) { return {}; }
+  })();
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let toastTimer = null;
+  const showToast = (msg) => {
+    const t = $('toast-bar');
+    t.textContent = msg;
+    t.classList.add('open');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('open'), 2800);
+  };
+
+  // Web Crypto helpers for password-locked Private Rooms
+  const sha256Hex = async (str) => {
+    try {
+      if (crypto?.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (_) {}
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
+  };
+
+  const deriveAesKey = async (rId, pass) => {
+    const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(`${rId}:${pass}`), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: new TextEncoder().encode(`ai7-salt-${rId}`), iterations: 20000, hash: 'SHA-256' },
+      raw,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  };
+
+  const encryptRoomText = async (plain, rId, pass) => {
+    if (!pass) return { text: plain, encrypted: false };
+    try {
+      if (crypto?.subtle) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(rId, pass);
+        const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plain));
+        return {
+          encrypted: true,
+          iv: btoa(String.fromCharCode(...iv)),
+          cipher: btoa(String.fromCharCode(...new Uint8Array(enc)))
+        };
+      }
+    } catch (_) {}
+    return { text: plain, encrypted: false };
+  };
+
+  const decryptRoomMsg = async (msg) => {
+    if (!msg || !msg.encrypted || !msg.cipher || !msg.iv) return msg;
+    const pass = roomPasswords[roomId];
+    if (!pass) return { ...msg, text: '🔒 [Locked message — enter room password to decrypt]' };
+    try {
+      const iv = Uint8Array.from(atob(msg.iv), c => c.charCodeAt(0));
+      const data = Uint8Array.from(atob(msg.cipher), c => c.charCodeAt(0));
+      const key = await deriveAesKey(roomId, pass);
+      const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+      return { ...msg, text: new TextDecoder().decode(dec), encrypted: false };
+    } catch (_) {
+      return { ...msg, text: '🔒 [Encrypted with a different password]' };
+    }
+  };
+
+  // =========================================================================
+  // SECTOR 05 : PERSISTENT MEMORY ENGINE (seVenDB + localStorage + BroadcastChannel)
+  // =========================================================================
+  const IDB_NAME = 'seVenDB';
+  const IDB_STORE = 'capsule_bodies';
+  const IDB_PKG_STORE = 'analyzer_packages';
+  const IDB_GEO_STORE = 'permissions_geo';
+  const IDB_KEY = 'core_chat_continuity_v4';
+  const K_SESS = 'core_chat_sessions_v4';
+  const K_ACT = 'core_active_session_v4';
+  const K_UPD = 'core_chat_updated_v4';
+  const K_CAPS = 'sovereign_capsules_index_v3.6';
+  const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('seVen_continuity_v1') : null;
+
+  let sessions = (() => {
+    try {
+      const arr = JSON.parse(localStorage.getItem(K_SESS) || '[]');
+      if (Array.isArray(arr) && arr.length) return arr;
+    } catch (_) {}
+    return [{ id: 'room_' + roomId, roomId, title: roomName, updated_at: 0, messages: [] }];
+  })();
+  let capsules = (() => {
+    try {
+      const arr = JSON.parse(localStorage.getItem(K_CAPS) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  })();
+  let factoryPackages = [];
+  let lastUpdatedAt = Number(localStorage.getItem(K_UPD) || 0);
+  let idbPromise = null;
+
+  const openDB = () => {
+    if (idbPromise) return idbPromise;
+    idbPromise = new Promise((resolve) => {
+      try {
+        if (typeof indexedDB === 'undefined') return resolve(null);
+        const ensure = (db) => {
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+          if (!db.objectStoreNames.contains(IDB_GEO_STORE)) db.createObjectStore(IDB_GEO_STORE, { keyPath: 'key' });
+          if (!db.objectStoreNames.contains(IDB_PKG_STORE)) db.createObjectStore(IDB_PKG_STORE, { keyPath: 'id' });
+        };
+        const req = indexedDB.open(IDB_NAME);
+        req.onupgradeneeded = (e) => { try { ensure(e.target.result); } catch (_) {} };
+        req.onsuccess = (e) => {
+          const db = e.target.result;
+          if (db.objectStoreNames.contains(IDB_STORE) && db.objectStoreNames.contains(IDB_PKG_STORE)) return resolve(db);
+          const nextVer = Math.max(2, (db.version || 1) + 1);
+          db.close();
+          const up = indexedDB.open(IDB_NAME, nextVer);
+          up.onupgradeneeded = (ev) => { try { ensure(ev.target.result); } catch (_) {} };
+          up.onsuccess = (ev) => resolve(ev.target.result);
+          up.onerror = () => resolve(null);
+        };
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
+    return idbPromise;
+  };
+
+  const writeIDB = async (store, record) => {
+    try {
+      const db = await openDB();
+      if (!db || !db.objectStoreNames.contains(store)) return;
+      db.transaction(store, 'readwrite').objectStore(store).put(record);
+    } catch (_) {}
+  };
+
+  const readIDB = async (store, key) => {
+    try {
+      const db = await openDB();
+      if (!db || !db.objectStoreNames.contains(store)) return null;
+      return await new Promise((res) => {
+        try {
+          const r = db.transaction(store, 'readonly').objectStore(store).get(key);
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => res(null);
+        } catch (_) { res(null); }
+      });
+    } catch (_) { return null; }
+  };
+
+  const getAllIDB = async (store) => {
+    try {
+      const db = await openDB();
+      if (!db || !db.objectStoreNames.contains(store)) return [];
+      return await new Promise((res) => {
+        try {
+          const r = db.transaction(store, 'readonly').objectStore(store).getAll();
+          r.onsuccess = () => res(Array.isArray(r.result) ? r.result : []);
+          r.onerror = () => res([]);
+        } catch (_) { res([]); }
+      });
+    } catch (_) { return []; }
+  };
+
+  const saveMemory = (broadcast = true) => {
+    lastUpdatedAt = Date.now();
+    const activeSessId = 'room_' + roomId;
+    const snap = {
+      id: IDB_KEY,
+      type: 'chat_continuity',
+      activeId: activeSessId,
+      sessions: sessions.slice(-60),
+      updated_at: lastUpdatedAt
+    };
+    try {
+      localStorage.setItem(K_SESS, JSON.stringify(sessions.slice(-60)));
+      localStorage.setItem(K_ACT, activeSessId);
+      localStorage.setItem(K_UPD, String(lastUpdatedAt));
+    } catch (_) {}
+    writeIDB(IDB_STORE, snap);
+    if (bc && broadcast) {
+      try { bc.postMessage({ type: 'continuity_sync', snapshot: snap }); } catch (_) {}
+    }
+    updateMemoryBadges();
+  };
+
+  const persistRoomMessages = () => {
+    const cleanMsgs = messages
+      .filter(m => m.status !== 'destroyed' && m.senderId !== 'system-memory')
+      .slice(-200);
+    const sid = 'room_' + roomId;
+    const idx = sessions.findIndex(s => s.id === sid || s.roomId === roomId);
+    const entry = {
+      id: sid,
+      roomId,
+      title: roomName,
+      updated_at: Date.now(),
+      messages: cleanMsgs.map(m => ({
+        ...m,
+        role: m.senderId === user.id ? 'user' : 'assistant',
+        content: m.text || (m.voiceUrl ? `[Voice Note ${m.voiceDuration || 0}s]` : '[Photo]')
+      }))
+    };
+    if (idx >= 0) sessions[idx] = entry;
+    else sessions.push(entry);
+    saveMemory(true);
+  };
+
+  const loadRoomCachedMessages = (rId) => {
+    const found = sessions.find(s => s.id === 'room_' + rId || s.roomId === rId);
+    if (!found || !Array.isArray(found.messages)) return [];
+    return found.messages.filter(m => m.id && m.tag !== 'SYSTEM').map(m => ({
+      id: m.id,
+      roomId: rId,
+      senderId: m.senderId || 'peer',
+      senderName: m.senderName || 'Peer',
+      senderAvatar: m.senderAvatar || '👤',
+      text: !m.voiceUrl && !m.mediaUrl ? (m.text || m.content) : undefined,
+      voiceUrl: m.voiceUrl,
+      voiceDuration: m.voiceDuration,
+      voiceWaveform: m.voiceWaveform,
+      mediaUrl: m.mediaUrl,
+      createdAt: m.createdAt || Date.now(),
+      status: 'read'
+    }));
+  };
+
+  const mergeIncomingSessions = (incoming) => {
+    if (!Array.isArray(incoming)) return false;
+    let changed = false;
+    const map = new Map(sessions.map(s => [s.id, s]));
+    for (const ext of incoming) {
+      if (!ext || !ext.id) continue;
+      const cur = map.get(ext.id);
+      if (!cur || (ext.messages?.length || 0) > (cur.messages?.length || 0) || (ext.updated_at || 0) > (cur.updated_at || 0)) {
+        map.set(ext.id, ext);
+        changed = true;
+      }
+    }
+    if (changed) sessions = Array.from(map.values()).slice(-60);
+    return changed;
+  };
+
+  const syncMemoryAll = async () => {
+    const [idbSnap, rows, pkgs] = await Promise.all([
+      readIDB(IDB_STORE, IDB_KEY),
+      getAllIDB(IDB_STORE),
+      getAllIDB(IDB_PKG_STORE)
+    ]);
+    factoryPackages = pkgs;
+    const seen = new Set(capsules.map(c => c.id));
+    for (const row of rows) {
+      if (!row?.id || row.id === IDB_KEY || row.type === 'chat_continuity') continue;
+      const body = String(row.content ?? row.text ?? '');
+      if (body && !seen.has(row.id)) {
+        seen.add(row.id);
+        capsules.push({ id: row.id, name: row.name || row.id, size: body.length, snippet: body.slice(0, 260), time: new Date(row.updated_at || Date.now()).toISOString() });
+      }
+    }
+    try { localStorage.setItem(K_CAPS, JSON.stringify(capsules)); } catch (_) {}
+    if (idbSnap?.sessions && mergeIncomingSessions(idbSnap.sessions)) {
+      const cached = loadRoomCachedMessages(roomId);
+      if (cached.length > messages.length) {
+        messages = cached;
+        renderMessages();
+      }
+    }
+    updateMemoryBadges();
+    if ($('vault-modal').classList.contains('open')) renderVault();
+  };
+
+  if (bc) {
+    bc.onmessage = (ev) => {
+      if (ev?.data?.type === 'continuity_sync' && ev.data.snapshot?.sessions) {
+        if (mergeIncomingSessions(ev.data.snapshot.sessions)) {
+          const cached = loadRoomCachedMessages(roomId);
+          if (cached.length > messages.length) { messages = cached; renderMessages(); }
+          updateMemoryBadges();
+        }
+      }
+    };
+  }
+
+  // =========================================================================
+  // SECTOR 06 : DUAL REAL-TIME TRANSPORT (WebSocket Probe + PeerJS WebRTC P2P)
+  // =========================================================================
+  let ws = null;
+  let wsConnected = false;
+  let myPeer = null;
+  let hubPeer = null;
+  let hubConns = new Map(); // hub mode: remotePeerId -> { conn, user }
+  let clientHubConn = null; // client mode: conn to room hub
+  let p2pConnected = false;
+  let peerReconnectTimer = null;
+
+  const updateConnectionUI = () => {
+    const dot = $('conn-dot');
+    const lbl = $('conn-label');
+    const badge = $('transport-badge');
+    if (wsConnected) {
+      dot.className = 'dot live';
+      lbl.textContent = 'Live Server';
+      badge.textContent = 'WebSocket';
+    } else if (p2pConnected) {
+      dot.className = 'dot live';
+      lbl.textContent = 'P2P Live';
+      badge.textContent = 'WebRTC';
+    } else if (navigator.onLine) {
+      dot.className = 'dot';
+      lbl.textContent = 'Ready (P2P)';
+      badge.textContent = 'seVenDB';
+    } else {
+      dot.className = 'dot offline';
+      lbl.textContent = 'Offline';
+      badge.textContent = 'Local DB';
+    }
+    renderHeaderUsers();
+  };
+
+  const handleIncomingPacket = async (data, sourceConn = null) => {
+    if (!data || !data.type) return;
+    if (data.type === 'room_state') {
+      if (data.passHash && !roomLockHashes[roomId]) {
+        roomLockHashes[roomId] = data.passHash;
+        try { localStorage.setItem(LOCKS_KEY, JSON.stringify(roomLockHashes)); } catch (_) {}
+        if (!roomPasswords[roomId]) openUnlockModal();
+      }
+      activeUsers = data.users || [];
+      const incomingMsgs = Array.isArray(data.messages) ? data.messages : [];
+      const map = new Map(messages.map(m => [m.id, m]));
+      for (const raw of incomingMsgs) {
+        const m = await decryptRoomMsg(raw);
+        map.set(m.id, m);
+      }
+      messages = Array.from(map.values()).sort((a, b) => a.createdAt - b.createdAt);
+      renderMessages();
+      renderHeaderUsers();
+      persistRoomMessages();
+    } else if (data.type === 'user_joined' || data.type === 'user_left') {
+      if (data.passHash && !roomLockHashes[roomId]) {
+        roomLockHashes[roomId] = data.passHash;
+        if (!roomPasswords[roomId]) openUnlockModal();
+      }
+      activeUsers = data.activeUsers || [];
+      renderHeaderUsers();
+    } else if (data.type === 'new_message' && data.message) {
+      if (!messages.some(m => m.id === data.message.id)) {
+        const dec = await decryptRoomMsg(data.message);
+        messages.push(dec);
+        renderMessages();
+        persistRoomMessages();
+        scheduleClientSelfDestruct(dec);
+      }
+    } else if (data.type === 'p2p_signal' && data.signal) {
+      handleIncomingVoiceSignal(data.signal);
+    } else if (data.type === 'message_read_receipt') {
+      messages = messages.map(m => m.id === data.messageId ? { ...m, status: 'read' } : m);
+      renderMessages();
+    } else if (data.type === 'message_destroyed') {
+      messages = messages.map(m => m.id === data.messageId ? { ...m, status: 'destroyed', text: undefined, voiceUrl: undefined, mediaUrl: undefined } : m);
+      renderMessages();
+      persistRoomMessages();
+    } else if (data.type === 'join' && hubPeer && sourceConn) {
+      if (data.passHash && !roomLockHashes[roomId]) {
+        roomLockHashes[roomId] = data.passHash;
+      }
+      hubConns.set(sourceConn.peer, { conn: sourceConn, user: data.user });
+      const userList = [user, ...Array.from(hubConns.values()).map(x => x.user)];
+      activeUsers = dedupeUsers(userList);
+      sourceConn.send({ type: 'room_state', roomId, users: activeUsers, passHash: roomLockHashes[roomId], messages: messages.filter(m => m.status !== 'destroyed') });
+      broadcastHub({ type: 'user_joined', activeUsers, passHash: roomLockHashes[roomId] }, sourceConn.peer);
+      renderHeaderUsers();
+    } else if (data.type === 'send_message' && hubPeer && data.message) {
+      const msg = { ...data.message, status: 'sent', createdAt: data.message.createdAt || Date.now() };
+      if (!messages.some(m => m.id === msg.id)) {
+        const dec = await decryptRoomMsg(msg);
+        messages.push(dec);
+        renderMessages();
+        persistRoomMessages();
+        scheduleClientSelfDestruct(dec);
+      }
+      broadcastHub({ type: 'new_message', roomId, message: msg });
+    } else if (data.type === 'read_message' && hubPeer) {
+      messages = messages.map(m => m.id === data.messageId ? { ...m, status: 'read' } : m);
+      broadcastHub({ type: 'message_read_receipt', roomId, messageId: data.messageId });
+      renderMessages();
+    } else if (data.type === 'destroy_message' && hubPeer) {
+      messages = messages.map(m => m.id === data.messageId ? { ...m, status: 'destroyed', text: undefined, voiceUrl: undefined, mediaUrl: undefined } : m);
+      broadcastHub({ type: 'message_destroyed', roomId, messageId: data.messageId });
+      renderMessages();
+      persistRoomMessages();
+    }
+  };
+
+  const dedupeUsers = (list) => {
+    const m = new Map();
+    for (const u of list) if (u?.id) m.set(u.id, u);
+    return Array.from(m.values());
+  };
+
+  const broadcastHub = (payload, excludePeerId = null) => {
+    hubConns.forEach(({ conn }, pid) => {
+      if (pid !== excludePeerId && conn.open) {
+        try { conn.send(payload); } catch (_) {}
+      }
+    });
+  };
+
+  // Connect WebSocket (only when Express/WS backend is detected via /api/health)
+  const initWebSocket = async () => {
+    if (!/^https?:$/i.test(window.location.protocol)) return;
+    try {
+      const probe = await fetch('/api/health', { cache: 'no-store' });
+      if (!probe.ok) return;
+      const ct = probe.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) return;
+      const h = await probe.json().catch(() => ({}));
+      serverHealth = { ok: true, aiAvailable: Boolean(h?.aiAvailable) };
+      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(`${proto}//${window.location.host}/ws`);
+      ws.onopen = () => {
+        wsConnected = true;
+        ws.send(JSON.stringify({ type: 'join', roomId, user, passHash: roomLockHashes[roomId] }));
+        updateConnectionUI();
+      };
+      ws.onmessage = (ev) => {
+        try { handleIncomingPacket(JSON.parse(ev.data)); } catch (_) {}
+      };
+      ws.onclose = () => {
+        wsConnected = false;
+        updateConnectionUI();
+      };
+      ws.onerror = () => { try { ws.close(); } catch (_) {} };
+    } catch (_) {}
+  };
+
+  // Connect PeerJS WebRTC P2P Room Mesh (works 100% static on Vercel!)
+  const cleanupPeerRoom = () => {
+    if (peerReconnectTimer) { clearTimeout(peerReconnectTimer); peerReconnectTimer = null; }
+    if (clientHubConn) { try { clientHubConn.close(); } catch (_) {} clientHubConn = null; }
+    if (hubPeer) { try { hubPeer.destroy(); } catch (_) {} hubPeer = null; }
+    hubConns.clear();
+    p2pConnected = false;
+  };
+
+  const initPeerRoom = () => {
+    if (typeof window.Peer === 'undefined') {
+      peerReconnectTimer = setTimeout(initPeerRoom, 600);
+      return;
+    }
+    cleanupPeerRoom();
+    const safeRoom = roomId.replace(/[^A-Z0-9_-]/g, '');
+    const hubId = `ai7-hub-${safeRoom}`;
+
+    if (!myPeer || myPeer.destroyed) {
+      myPeer = new window.Peer(`ai7-dev-${user.ironId}-${Math.random().toString(36).slice(2, 6)}`);
+    }
+
+    // Try claiming room hub first
+    const tryHub = new window.Peer(hubId);
+    tryHub.on('open', () => {
+      hubPeer = tryHub;
+      p2pConnected = true;
+      activeUsers = dedupeUsers([user]);
+      updateConnectionUI();
+
+      hubPeer.on('connection', (conn) => {
+        conn.on('data', (d) => handleIncomingPacket(d, conn));
+        conn.on('close', () => {
+          hubConns.delete(conn.peer);
+          activeUsers = dedupeUsers([user, ...Array.from(hubConns.values()).map(x => x.user)]);
+          broadcastHub({ type: 'user_left', activeUsers });
+          renderHeaderUsers();
+        });
+      });
+    });
+
+    tryHub.on('error', (err) => {
+      try { tryHub.destroy(); } catch (_) {}
+      hubPeer = null;
+      if (err?.type === 'unavailable-id') {
+        // Hub already exists -> connect as peer client
+        const connectToHub = () => {
+          if (!myPeer || myPeer.destroyed) return;
+          const conn = myPeer.connect(hubId, { reliable: true });
+          clientHubConn = conn;
+          conn.on('open', () => {
+            p2pConnected = true;
+            conn.send({ type: 'join', roomId, user, passHash: roomLockHashes[roomId] });
+            updateConnectionUI();
+          });
+          conn.on('data', (d) => handleIncomingPacket(d));
+          conn.on('close', () => {
+            p2pConnected = false;
+            updateConnectionUI();
+            // Hub left -> wait jitter and reclaim or reconnect
+            peerReconnectTimer = setTimeout(initPeerRoom, 400 + Math.random() * 800);
+          });
+        };
+        if (myPeer.open) connectToHub();
+        else myPeer.once('open', connectToHub);
+      }
+    });
+  };
+
+  const sendPacket = async (payload) => {
+    if (payload?.type === 'send_message' && payload.message?.text && roomPasswords[roomId]) {
+      const enc = await encryptRoomText(payload.message.text, roomId, roomPasswords[roomId]);
+      if (enc.encrypted) {
+        payload = {
+          ...payload,
+          message: { ...payload.message, text: undefined, encrypted: true, iv: enc.iv, cipher: enc.cipher }
+        };
+      }
+    }
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify(payload));
+    }
+    if (hubPeer) {
+      if (payload.type === 'p2p_signal') {
+        broadcastHub(payload);
+      } else {
+        handleIncomingPacket(payload);
+      }
+    } else if (clientHubConn && clientHubConn.open) {
+      clientHubConn.send(payload);
+    } else if (!ws || ws.readyState !== WebSocket.OPEN) {
+      // Local offline continuity fallback
+      if (payload.type === 'send_message' && payload.message) {
+        const dec = await decryptRoomMsg(payload.message);
+        messages.push(dec);
+        renderMessages();
+        persistRoomMessages();
+        scheduleClientSelfDestruct(dec);
+      } else if (payload.type === 'destroy_message') {
+        messages = messages.map(m => m.id === payload.messageId ? { ...m, status: 'destroyed', text: undefined, voiceUrl: undefined, mediaUrl: undefined } : m);
+        renderMessages();
+        persistRoomMessages();
+      }
+    }
+  };
+
+  // =========================================================================
+  // SECTOR 06.B : LIVE P2P ENCRYPTED VOICE CALL ENGINE (sovereign-P2P-Call)
+  // =========================================================================
+  const ICE_SERVERS_CONFIG = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun3.l.google.com:19302' },
+      { urls: 'stun:stun4.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' },
+      { urls: 'stun:openrelay.metered.ca:80' },
+      { urls: 'stun:stun.freeswitch.org:3478' }
+    ],
+    iceCandidatePoolSize: 8
+  };
+  let callPC = null, callStream = null, callConnected = false, callInitiator = false, pendingCallOffer = null;
+  let callTimerInt = null, callSec = 0, callMuted = false, callAudioCtx = null, callAnimId = null, callSse = null;
+
+  const initVoiceCallSignaling = () => {
+    if (callSse) { try { callSse.close(); } catch (_) {} callSse = null; }
+    try {
+      const topic = 'ai7_wave_' + roomId.replace(/[^a-zA-Z0-9_-]/g, '');
+      callSse = new EventSource(`https://ntfy.sh/${topic}/sse`);
+      callSse.onmessage = (e) => {
+        try {
+          const ev = JSON.parse(e.data);
+          if (!ev.message) return;
+          handleIncomingVoiceSignal(JSON.parse(ev.message));
+        } catch (_) {}
+      };
+    } catch (_) {}
+  };
+
+  const broadcastVoiceSignal = async (signal) => {
+    const pkt = { ...signal, sender: user.id, wave: roomId };
+    sendPacket({ type: 'p2p_signal', roomId, signal: pkt });
+    if (serverHealth.ok) {
+      try {
+        if (signal.type === 'offer') await fetch('/api/signal/p2p_call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room: roomId, caller: user.id, offer: signal.sdp }) });
+        else if (signal.type === 'answer') await fetch('/api/signal/p2p_answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room: roomId, answer: signal.sdp }) });
+        else if (signal.type === 'hangup') await fetch('/api/signal/p2p_hangup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room: roomId }) });
+      } catch (_) {}
+    }
+    try {
+      const topic = 'ai7_wave_' + roomId.replace(/[^a-zA-Z0-9_-]/g, '');
+      await fetch(`https://ntfy.sh/${topic}`, { method: 'POST', body: JSON.stringify(pkt), headers: { Title: 'Ai7Signal' } });
+    } catch (_) {}
+  };
+
+  const handleIncomingVoiceSignal = (signal) => {
+    if (!signal || signal.sender === user.id) return;
+    if (signal.type === 'offer' && !callConnected) {
+      pendingCallOffer = signal.sdp;
+      $('incoming-call-bar').className = 'call-banner incoming';
+      showToast('📞 Incoming P2P Voice Call!');
+    } else if (signal.type === 'answer' && callInitiator && callPC && !callConnected) {
+      if (callPC.signalingState === 'have-local-offer') {
+        callPC.setRemoteDescription(new RTCSessionDescription(signal.sdp)).then(() => {
+          setCallBarState('connected');
+        }).catch(() => {});
+      }
+    } else if (signal.type === 'hangup') {
+      endVoiceCall(false);
+    }
+  };
+
+  const startCallMeter = () => {
+    if (!callStream) return;
+    try {
+      if (!callAudioCtx) callAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = callAudioCtx.createMediaStreamSource(callStream);
+      const analyser = callAudioCtx.createAnalyser();
+      analyser.fftSize = 64;
+      src.connect(analyser);
+      const mEl = $('call-meter');
+      mEl.innerHTML = '';
+      for (let i = 0; i < 12; i++) { const b = document.createElement('div'); b.className = 'call-bar-tick'; mEl.appendChild(b); }
+      const bars = mEl.children;
+      const tick = () => {
+        const arr = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(arr);
+        for (let i = 0; i < bars.length; i++) bars[i].style.height = `${Math.max(4, (arr[i] / 255) * 20)}px`;
+        if (callConnected) callAnimId = requestAnimationFrame(tick);
+      };
+      tick();
+    } catch (_) {}
+  };
+
+  const setCallBarState = (st) => {
+    if (st === 'calling') {
+      $('active-call-bar').className = 'call-banner active';
+      $('call-state-label').textContent = 'Calling peer (WebRTC P2P)...';
+      $('call-btn').textContent = '🔴 End';
+    } else if (st === 'connected') {
+      callConnected = true;
+      $('active-call-bar').className = 'call-banner active';
+      $('call-state-label').textContent = 'P2P Voice Connected';
+      $('call-btn').textContent = '🔴 End';
+      callSec = 0;
+      if (callTimerInt) clearInterval(callTimerInt);
+      callTimerInt = setInterval(() => {
+        callSec++;
+        const m = String(Math.floor(callSec / 60)).padStart(2, '0');
+        const s = String(callSec % 60).padStart(2, '0');
+        $('call-duration').textContent = `${m}:${s}`;
+      }, 1000);
+      startCallMeter();
+    } else {
+      callConnected = false;
+      $('active-call-bar').className = 'call-banner';
+      $('incoming-call-bar').className = 'call-banner';
+      $('call-btn').textContent = '📞 Call';
+      $('call-duration').textContent = '00:00';
+      if (callTimerInt) { clearInterval(callTimerInt); callTimerInt = null; }
+      if (callAnimId) { cancelAnimationFrame(callAnimId); callAnimId = null; }
+      $('call-meter').innerHTML = '';
+    }
+  };
+
+  const initVoicePC = () => {
+    if (callPC) { try { callPC.close(); } catch (_) {} callPC = null; }
+    callPC = new RTCPeerConnection(ICE_SERVERS_CONFIG);
+    callPC.ontrack = (ev) => {
+      if (ev.streams?.[0]) {
+        $('remote-call-audio').srcObject = ev.streams[0];
+        setCallBarState('connected');
+      }
+    };
+    callPC.onicecandidate = (ev) => {
+      if (!ev.candidate && callPC?.localDescription) {
+        broadcastVoiceSignal({ type: callInitiator ? 'offer' : 'answer', sdp: callPC.localDescription });
+      }
+    };
+    callPC.onconnectionstatechange = () => {
+      if (callPC?.connectionState === 'connected') setCallBarState('connected');
+      else if (callPC?.connectionState === 'disconnected' || callPC?.connectionState === 'failed') endVoiceCall(false);
+    };
+  };
+
+  const startVoiceCall = async () => {
+    if (callConnected || callPC) return endVoiceCall(true);
+    try {
+      callStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (_) {
+      return showToast('Microphone permission is required for live voice calls.');
+    }
+    callInitiator = true;
+    initVoicePC();
+    callStream.getTracks().forEach(t => callPC.addTrack(t, callStream));
+    setCallBarState('calling');
+    const offer = await callPC.createOffer({ offerToReceiveAudio: true });
+    await callPC.setLocalDescription(offer);
+  };
+
+  const acceptVoiceCall = async () => {
+    if (!pendingCallOffer) return;
+    $('incoming-call-bar').className = 'call-banner';
+    try {
+      callStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (_) {
+      return showToast('Microphone permission is required to accept the call.');
+    }
+    callInitiator = false;
+    initVoicePC();
+    callStream.getTracks().forEach(t => callPC.addTrack(t, callStream));
+    await callPC.setRemoteDescription(new RTCSessionDescription(pendingCallOffer));
+    const ans = await callPC.createAnswer();
+    await callPC.setLocalDescription(ans);
+    setCallBarState('connected');
+  };
+
+  const endVoiceCall = (notify = true) => {
+    if (notify) broadcastVoiceSignal({ type: 'hangup' });
+    if (callPC) { try { callPC.close(); } catch (_) {} callPC = null; }
+    if (callStream) { callStream.getTracks().forEach(t => t.stop()); callStream = null; }
+    pendingCallOffer = null;
+    callInitiator = false;
+    callMuted = false;
+    $('call-mute-btn').textContent = '🎙️ Mute';
+    setCallBarState('idle');
+  };
+
+  $('call-btn').onclick = startVoiceCall;
+  $('call-accept-btn').onclick = acceptVoiceCall;
+  $('call-reject-btn').onclick = () => { $('incoming-call-bar').className = 'call-banner'; pendingCallOffer = null; broadcastVoiceSignal({ type: 'hangup' }); };
+  $('call-hangup-btn').onclick = () => endVoiceCall(true);
+  $('call-mute-btn').onclick = () => {
+    if (!callStream) return;
+    callMuted = !callMuted;
+    callStream.getAudioTracks().forEach(t => { t.enabled = !callMuted; });
+    $('call-mute-btn').textContent = callMuted ? '🔇 Unmute' : '🎙️ Mute';
+  };
+
+  // =========================================================================
+  // SECTOR 07 : SELF-DESTRUCT (TOM CRUISE), MESSAGE RENDERER, ROOMS & VOICE
+  // =========================================================================
+  const scheduledDestructs = new Set();
+  const scheduleClientSelfDestruct = (msg) => {
+    if (!msg.isSelfDestruct || !msg.selfDestructSeconds || scheduledDestructs.has(msg.id)) return;
+    scheduledDestructs.add(msg.id);
+    setTimeout(() => {
+      sendPacket({ type: 'destroy_message', roomId, messageId: msg.id });
+    }, msg.selfDestructSeconds * 1000);
+  };
+
+  const formatTime = (ts) => new Date(ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+  const renderHeaderUsers = () => {
+    const others = activeUsers.filter(u => u.id !== user.id);
+    const count = Math.max(1, activeUsers.length);
+    const names = others.length ? ` (${['You', ...others.map(o => o.name)].slice(0, 4).join(', ')})` : '';
+    $('hdr-online-info').textContent = `${count} online${names}`;
+    $('connect-card').style.display = others.length === 0 ? 'block' : 'none';
+  };
+
+  const renderMessages = () => {
+    const container = $('messages-container');
+    container.innerHTML = '';
+    for (const msg of messages) {
+      const isOwn = msg.senderId === user.id;
+      const isSystem = msg.senderId === 'system-memory';
+      const row = document.createElement('div');
+      row.className = `msg-row ${isSystem ? 'system' : (isOwn ? 'own' : 'peer')}`;
+
+      if (msg.status === 'destroyed') {
+        const d = document.createElement('div');
+        d.className = 'destroyed-pill';
+        d.textContent = '💣 Message self-destructed (Tom Cruise mode)';
+        row.appendChild(d);
+        container.appendChild(row);
+        continue;
+      }
+
+      if (!isOwn && !isSystem) {
+        const snd = document.createElement('div');
+        snd.className = 'msg-sender';
+        snd.textContent = `${msg.senderAvatar || '👤'} ${msg.senderName || 'Peer'}`;
+        row.appendChild(snd);
+      }
+
+      if (isSystem) {
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        b.textContent = `🧠 seVenDB: ${msg.text || ''}`;
+        row.appendChild(b);
+        container.appendChild(row);
+        continue;
+      }
+
+      // Voice Note Card
+      if (msg.voiceUrl) {
+        const card = document.createElement('div');
+        card.className = 'voice-card';
+        if (msg.isSelfDestruct) {
+          const ban = document.createElement('div');
+          ban.className = 'destruct-banner';
+          ban.innerHTML = `<span>💣 Tom Cruise Self-Destruct</span><span>${msg.selfDestructSeconds}s</span>`;
+          card.appendChild(ban);
+        }
+        const ctrls = document.createElement('div');
+        ctrls.className = 'voice-controls';
+        const playBtn = document.createElement('button');
+        playBtn.className = 'play-btn';
+        playBtn.textContent = '▶';
+        const wave = document.createElement('div');
+        wave.className = 'wave-bars';
+        const bars = msg.voiceWaveform?.length ? msg.voiceWaveform : [30, 50, 80, 45, 70, 90, 55, 75, 40, 65, 35, 85, 50, 40];
+        bars.slice(0, 20).forEach(h => {
+          const bar = document.createElement('div');
+          bar.className = 'wave-bar';
+          bar.style.height = `${Math.max(15, Math.min(100, h))}%`;
+          wave.appendChild(bar);
+        });
+        const spdBtn = document.createElement('button');
+        spdBtn.className = 'btn btn-sm';
+        spdBtn.style.cssText = 'background:rgba(0,0,0,0.14);color:inherit;';
+        spdBtn.textContent = '1x';
+        let speed = 1;
+        const audio = new Audio(msg.voiceUrl);
+        let playing = false;
+        playBtn.onclick = () => {
+          if (playing) { audio.pause(); playing = false; playBtn.textContent = '▶'; }
+          else { audio.playbackRate = speed; audio.play().catch(() => {}); playing = true; playBtn.textContent = '❚❚'; }
+        };
+        audio.onended = () => { playing = false; playBtn.textContent = '▶'; };
+        spdBtn.onclick = () => {
+          const list = [1, 1.5, 2];
+          speed = list[(list.indexOf(speed) + 1) % list.length];
+          audio.playbackRate = speed;
+          spdBtn.textContent = `${speed}x`;
+        };
+        ctrls.append(playBtn, wave, spdBtn);
+        card.appendChild(ctrls);
+        const foot = document.createElement('div');
+        foot.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:10.5px;opacity:0.85;border-top:1px solid rgba(0,0,0,0.1);padding-top:5px;';
+        const saveLink = document.createElement('a');
+        saveLink.href = msg.voiceUrl;
+        saveLink.download = `voice-${msg.id.slice(0, 6)}.webm`;
+        saveLink.textContent = '⬇ Save to Device';
+        saveLink.style.cssText = 'color:inherit;text-decoration:none;font-weight:700;';
+        const dur = document.createElement('span');
+        dur.style.fontFamily = 'var(--mono)';
+        dur.textContent = `${msg.voiceDuration || 0}s • ${formatTime(msg.createdAt)}`;
+        foot.append(saveLink, dur);
+        card.appendChild(foot);
+        row.appendChild(card);
+      }
+
+      // Photo Card
+      if (msg.mediaUrl) {
+        const pCard = document.createElement('div');
+        pCard.className = 'photo-card';
+        const img = document.createElement('img');
+        img.src = msg.mediaUrl;
+        img.alt = 'Shared photo';
+        const pFoot = document.createElement('div');
+        pFoot.className = 'photo-footer';
+        const dl = document.createElement('a');
+        dl.href = msg.mediaUrl;
+        dl.download = `photo-${msg.id.slice(0, 6)}.jpg`;
+        dl.textContent = '⬇ Save to Device';
+        dl.style.cssText = 'color:#fff;text-decoration:none;font-weight:700;';
+        const tm = document.createElement('span');
+        tm.textContent = (msg.isSelfDestruct ? `💣 ${msg.selfDestructSeconds}s • ` : '') + formatTime(msg.createdAt);
+        pFoot.append(dl, tm);
+        pCard.append(img, pFoot);
+        row.appendChild(pCard);
+      }
+
+      // Text Bubble
+      if (msg.text) {
+        const isAi = msg.senderId === 'ai-agent';
+        if (isAi) row.className = 'msg-row ai';
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        if (isAi) {
+          const badge = document.createElement('div');
+          badge.className = 'ai-badge';
+          badge.textContent = `✨ ${msg.senderName || 'Ai7 Agent'}`;
+          b.appendChild(badge);
+        }
+        if (msg.isSelfDestruct) {
+          const ban = document.createElement('div');
+          ban.className = 'destruct-banner';
+          ban.innerHTML = `<span>💣 Self-destructs in ${msg.selfDestructSeconds}s</span>`;
+          b.appendChild(ban);
+        }
+        const txt = document.createElement('div');
+        txt.textContent = msg.text;
+        const meta = document.createElement('div');
+        meta.className = 'msg-meta';
+        meta.textContent = `${formatTime(msg.createdAt)}${isOwn ? (msg.status === 'read' ? ' ✓✓' : ' ✓') : ''}`;
+        b.append(txt, meta);
+        row.appendChild(b);
+
+        // Quick Action Chips (Copy, Forward to 5-in-1 Factory, Ask AI)
+        const acts = document.createElement('div');
+        acts.className = 'msg-actions';
+        const cp = document.createElement('button');
+        cp.className = 'msg-act-chip';
+        cp.textContent = '📋 Copy';
+        cp.onclick = () => { navigator.clipboard?.writeText(msg.text).catch(() => {}); showToast('Copied message'); };
+        const fac = document.createElement('button');
+        fac.className = 'msg-act-chip';
+        fac.textContent = '🏭 To Factory';
+        fac.onclick = () => forwardToFactory(msg.text, `${msg.senderName || 'Note'}_${roomId}`);
+        acts.append(cp, fac);
+        if (!isAi) {
+          const aiB = document.createElement('button');
+          aiB.className = 'msg-act-chip';
+          aiB.textContent = '✨ Ask AI';
+          aiB.onclick = () => askAiAgent(msg.text);
+          acts.appendChild(aiB);
+        }
+        row.appendChild(acts);
+      }
+
+      container.appendChild(row);
+    }
+    const feed = $('chat-feed');
+    feed.scrollTop = feed.scrollHeight;
+  };
+
+  // =========================================================================
+  // 5. ROOMS, PAIRING, IDENTITY & UI HANDLERS
+  // =========================================================================
+  const updateIdentityUI = () => {
+    $('my-avatar').textContent = user.avatar;
+    $('my-name').textContent = user.name;
+    $('my-iron-id').textContent = `Device ID: #${user.ironId}`;
+    $('hdr-avatar').textContent = user.avatar;
+    $('hdr-name').textContent = user.name;
+    $('card-my-id').textContent = `Your ID: #${user.ironId}`;
+    $('modal-iron-id').textContent = `#${user.ironId}`;
+  };
+
+  const updateMemoryBadges = () => {
+    $('mem-counts-badge').textContent = `${capsules.length} cap / ${sessions.length} sess`;
+    $('hdr-cap-count').textContent = String(capsules.length);
+  };
+
+  const renderRooms = () => {
+    const list = $('rooms-list');
+    list.innerHTML = '';
+    const filtered = DEFAULT_ROOMS.filter(r =>
+      r.name.toLowerCase().includes(roomSearch) || r.id.toLowerCase().includes(roomSearch)
+    );
+    for (const r of filtered) {
+      const div = document.createElement('div');
+      div.className = `room-item ${r.id === roomId ? 'active' : ''}`;
+      div.onclick = () => selectRoom(r.id, r.name);
+      const info = document.createElement('div');
+      info.style.minWidth = '0';
+      info.innerHTML = `<div style="font-size:12px;font-weight:700;"># ${esc(r.name)}</div><div style="font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.desc)}</div>`;
+      const share = document.createElement('button');
+      share.className = 'btn btn-outline btn-sm';
+      share.textContent = '🔗';
+      share.title = 'Copy invite link';
+      share.onclick = (e) => {
+        e.stopPropagation();
+        navigator.clipboard?.writeText(`${window.location.origin}${window.location.pathname}?room=${r.id}`).catch(() => {});
+        share.textContent = '✓';
+        setTimeout(() => { share.textContent = '🔗'; }, 1400);
+      };
+      div.append(info, share);
+      list.appendChild(div);
+    }
+  };
+
+  const selectRoom = (nextId, nextName, lockedFlag = false) => {
+    roomId = nextId.toUpperCase();
+    const isLocked = lockedFlag || Boolean(roomLockHashes[roomId]);
+    roomName = nextName || (DEFAULT_ROOMS.find(r => r.id === roomId)?.name) || `Room (#${roomId})`;
+    $('hdr-room-name').textContent = (isLocked ? '🔒 ' : '') + roomName;
+    $('hdr-room-id').textContent = `#${roomId}`;
+    $('sidebar').classList.remove('open');
+    $('sidebar-backdrop').classList.remove('open');
+    try {
+      localStorage.setItem(ROOM_KEY, roomId);
+      const u = new URL(window.location.href);
+      u.searchParams.set('room', roomId);
+      if (isLocked) u.searchParams.set('locked', '1');
+      else u.searchParams.delete('locked');
+      window.history.replaceState({}, '', u.toString());
+    } catch (_) {}
+
+    messages = loadRoomCachedMessages(roomId);
+    activeUsers = [user];
+    renderRooms();
+    renderMessages();
+    renderHeaderUsers();
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: 'join', roomId, user, passHash: roomLockHashes[roomId] }));
+    }
+    initPeerRoom();
+    initVoiceCallSignaling();
+    if (isLocked && !roomPasswords[roomId]) openUnlockModal();
+  };
+
+  const openUnlockModal = () => {
+    $('unlock-room-label').textContent = `Enter password to unlock #${roomId}`;
+    $('unlock-pass-input').value = '';
+    $('unlock-err').style.display = 'none';
+    $('unlock-room-modal').classList.add('open');
+  };
+  $('close-unlock-modal').onclick = () => $('unlock-room-modal').classList.remove('open');
+  $('unlock-room-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const pass = $('unlock-pass-input').value;
+    if (!pass) return;
+    const h = await sha256Hex(`${roomId}:${pass}`);
+    if (roomLockHashes[roomId] && roomLockHashes[roomId] !== h) {
+      $('unlock-err').style.display = 'block';
+      return;
+    }
+    roomPasswords[roomId] = pass;
+    roomLockHashes[roomId] = h;
+    try { localStorage.setItem(LOCKS_KEY, JSON.stringify(roomLockHashes)); } catch (_) {}
+    $('unlock-room-modal').classList.remove('open');
+    const decrypted = [];
+    for (const m of messages) decrypted.push(await decryptRoomMsg(m));
+    messages = decrypted;
+    renderMessages();
+    showToast(`🔓 Room #${roomId} unlocked`);
+  };
+
+  const copyRoomInvite = async (btn) => {
+    const locked = Boolean(roomLockHashes[roomId] || roomPasswords[roomId]);
+    const link = `${window.location.origin}${window.location.pathname}?room=${roomId}${locked ? '&locked=1' : ''}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      const prev = btn.textContent;
+      btn.textContent = 'Link Copied!';
+      setTimeout(() => { btn.textContent = prev; }, 1800);
+    } catch (_) {}
+  };
+
+  $('copy-room-link-btn').onclick = () => copyRoomInvite($('copy-room-link-btn'));
+  $('card-copy-link-btn').onclick = () => copyRoomInvite($('card-copy-link-btn'));
+
+  $('new-private-room-btn').onclick = () => {
+    $('priv-room-title').value = '';
+    $('priv-room-pass').value = '';
+    $('private-room-modal').classList.add('open');
+  };
+  $('close-priv-modal').onclick = () => $('private-room-modal').classList.remove('open');
+  $('priv-room-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const words = ['TALK', 'CHAT', 'IRON', 'DIRECT', 'TEAM', '777'];
+    const code = `${words[Math.floor(Math.random() * words.length)]}-${Math.floor(100 + Math.random() * 900)}`;
+    const customTitle = $('priv-room-title').value.trim();
+    const pass = $('priv-room-pass').value;
+    $('private-room-modal').classList.remove('open');
+
+    if (pass) {
+      roomPasswords[code] = pass;
+      roomLockHashes[code] = await sha256Hex(`${code}:${pass}`);
+      try { localStorage.setItem(LOCKS_KEY, JSON.stringify(roomLockHashes)); } catch (_) {}
+    }
+    selectRoom(code, customTitle || `Private (#${code})`, Boolean(pass));
+    const link = `${window.location.origin}${window.location.pathname}?room=${code}${pass ? '&locked=1' : ''}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      $('room-created-notice').textContent = `${pass ? '🔒 Locked ' : ''}Room #${code} created & link copied!`;
+    } catch (_) {
+      $('room-created-notice').textContent = `Room #${code} created!`;
+    }
+    $('room-created-notice').style.display = 'block';
+    setTimeout(() => { $('room-created-notice').style.display = 'none'; }, 3800);
+  };
+
+  $('pair-form').onsubmit = (e) => {
+    e.preventDefault();
+    const clean = $('pair-input').value.trim().replace(/^#/, '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    if (!clean) return;
+    if (/^\d{6}$/.test(clean) && clean !== user.ironId) {
+      const [a, b] = [user.ironId, clean].sort();
+      selectRoom(`PAIR-${a}-${b}`, `Direct Pair (#${clean})`);
+    } else {
+      selectRoom(clean, `Room (#${clean})`);
+    }
+    $('pair-input').value = '';
+  };
+
+  $('room-search-input').oninput = (e) => {
+    roomSearch = e.target.value.toLowerCase();
+    renderRooms();
+  };
+
+  // Sidebar mobile toggle
+  $('open-sidebar-btn').onclick = () => { $('sidebar').classList.add('open'); $('sidebar-backdrop').classList.add('open'); };
+  $('card-open-sidebar-btn').onclick = () => { $('sidebar').classList.add('open'); $('sidebar-backdrop').classList.add('open'); };
+  $('close-sidebar-btn').onclick = () => { $('sidebar').classList.remove('open'); $('sidebar-backdrop').classList.remove('open'); };
+  $('sidebar-backdrop').onclick = () => { $('sidebar').classList.remove('open'); $('sidebar-backdrop').classList.remove('open'); };
+
+  // Identity Modal
+  const openIdentityModal = () => {
+    $('modal-name-input').value = user.name;
+    const grid = $('avatar-grid');
+    grid.innerHTML = '';
+    AVATARS.forEach(em => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `avatar-opt ${user.avatar === em ? 'selected' : ''}`;
+      b.textContent = em;
+      b.onclick = () => {
+        user.avatar = em;
+        grid.querySelectorAll('.avatar-opt').forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected');
+      };
+      grid.appendChild(b);
+    });
+    $('identity-modal').classList.add('open');
+  };
+  $('open-identity-btn').onclick = openIdentityModal;
+  $('hdr-profile-btn').onclick = openIdentityModal;
+  $('close-id-modal').onclick = () => $('identity-modal').classList.remove('open');
+  $('copy-my-id-btn').onclick = (e) => {
+    e.stopPropagation();
+    navigator.clipboard?.writeText(user.ironId);
+    $('copy-my-id-btn').textContent = 'Copied!';
+    setTimeout(() => { $('copy-my-id-btn').textContent = 'Copy ID'; }, 1500);
+  };
+  $('modal-copy-id').onclick = () => {
+    navigator.clipboard?.writeText(user.ironId);
+    $('modal-copy-id').textContent = 'Copied!';
+    setTimeout(() => { $('modal-copy-id').textContent = 'Copy ID'; }, 1500);
+  };
+  $('identity-form').onsubmit = (e) => {
+    e.preventDefault();
+    const nm = $('modal-name-input').value.trim();
+    if (!nm) return;
+    user.name = nm;
+    try { localStorage.setItem(USER_KEY, JSON.stringify(user)); } catch (_) {}
+    updateIdentityUI();
+    $('identity-modal').classList.remove('open');
+    sendPacket({ type: 'join', roomId, user });
+  };
+
+  // Self-Destruct Selector
+  $('destruct-group').querySelectorAll('.seg-btn').forEach(btn => {
+    btn.onclick = () => {
+      selfDestructSec = Number(btn.dataset.sec || 0);
+      $('destruct-group').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active', 'active-danger'));
+      btn.classList.add(selfDestructSec > 0 ? 'active-danger' : 'active');
+    };
+  });
+
+  // Send Text (supports @ai prefix for direct Notebook AI Agent)
+  $('send-form').onsubmit = (e) => {
+    e.preventDefault();
+    const txt = $('msg-input').value.trim();
+    if (!txt) return;
+    $('msg-input').value = '';
+    if (/^@ai\s+/i.test(txt)) {
+      const q = txt.replace(/^@ai\s+/i, '').trim();
+      if (q) askAiAgent(q, true);
+      return;
+    }
+    const msg = {
+      id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      roomId,
+      senderId: user.id,
+      senderName: user.name,
+      senderAvatar: user.avatar,
+      text: txt,
+      isSelfDestruct: selfDestructSec > 0,
+      selfDestructSeconds: selfDestructSec || undefined,
+      createdAt: Date.now(),
+      status: 'sent'
+    };
+    sendPacket({ type: 'send_message', roomId, message: msg });
+  };
+  $('ask-ai-btn').onclick = () => {
+    const txt = $('msg-input').value.trim();
+    if (txt) {
+      $('msg-input').value = '';
+      askAiAgent(txt, true);
+    } else {
+      const last = [...messages].reverse().find(m => m.text && m.senderId !== 'ai-agent');
+      if (last) askAiAgent(`Summarize and extract key actions from: ${last.text}`, false);
+      else showToast('Type a note or question first, then click Ask AI');
+    }
+  };
+
+  // Send Compressed Photo
+  $('attach-photo-btn').onclick = () => $('hidden-photo-file').click();
+  $('hidden-photo-file').onchange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > 1200 || h > 1200) {
+          if (w > h) { h = Math.round(h * 1200 / w); w = 1200; }
+          else { w = Math.round(w * 1200 / h); h = 1200; }
+        }
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        const msg = {
+          id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          roomId,
+          senderId: user.id,
+          senderName: user.name,
+          senderAvatar: user.avatar,
+          mediaUrl: c.toDataURL('image/jpeg', 0.75),
+          isSelfDestruct: selfDestructSec > 0,
+          selfDestructSeconds: selfDestructSec || undefined,
+          createdAt: Date.now(),
+          status: 'sent'
+        };
+        sendPacket({ type: 'send_message', roomId, message: msg });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  // =========================================================================
+  // 6. VOICE NOTE RECORDER
+  // =========================================================================
+  let mediaRec = null, recChunks = [], recStream = null, recTimer = null, recStart = 0, recBars = [];
+  const stopRecCleanup = () => {
+    if (recTimer) { clearInterval(recTimer); recTimer = null; }
+    if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+    $('rec-bar').classList.remove('open');
+  };
+
+  $('mic-btn').onclick = async () => {
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      recChunks = [];
+      recBars = [];
+      mediaRec = new MediaRecorder(recStream);
+      mediaRec.ondataavailable = (ev) => { if (ev.data?.size) recChunks.push(ev.data); };
+      mediaRec.start(100);
+      recStart = Date.now();
+      $('rec-timer').textContent = '0:00';
+      $('rec-bar').classList.add('open');
+      recTimer = setInterval(() => {
+        const s = Math.round((Date.now() - recStart) / 1000);
+        recBars.push(30 + Math.round((Math.sin(s * 2.1) + 1) * 32));
+        $('rec-timer').textContent = `${Math.floor(s / 60)}:${s % 60 < 10 ? '0' : ''}${s % 60}`;
+      }, 400);
+    } catch (_) {
+      showToast('Microphone permission is required to record voice notes.');
+    }
+  };
+
+  $('rec-cancel-btn').onclick = () => {
+    if (mediaRec && mediaRec.state === 'recording') mediaRec.onstop = null;
+    try { mediaRec?.stop(); } catch (_) {}
+    stopRecCleanup();
+  };
+
+  $('rec-send-btn').onclick = () => {
+    if (!mediaRec || mediaRec.state !== 'recording') return stopRecCleanup();
+    const duration = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+    mediaRec.onstop = () => {
+      const blob = new Blob(recChunks, { type: mediaRec.mimeType || 'audio/webm' });
+      const fr = new FileReader();
+      fr.onloadend = () => {
+        const msg = {
+          id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          roomId,
+          senderId: user.id,
+          senderName: user.name,
+          senderAvatar: user.avatar,
+          voiceUrl: fr.result,
+          voiceDuration: duration,
+          voiceWaveform: recBars.length ? recBars.slice(0, 20) : [35, 60, 80, 45, 70, 50, 90, 40],
+          isSelfDestruct: selfDestructSec > 0,
+          selfDestructSeconds: selfDestructSec || undefined,
+          createdAt: Date.now(),
+          status: 'sent'
+        };
+        sendPacket({ type: 'send_message', roomId, message: msg });
+      };
+      fr.readAsDataURL(blob);
+    };
+    mediaRec.stop();
+    stopRecCleanup();
+  };
+
+  // =========================================================================
+  // SECTOR 08 : MEMORY VAULT, INGESTION, EXPORT, AI7_HOOKS & BOOTSTRAP
+  // =========================================================================
+  const addCapsule = async (name, content) => {
+    const txt = String(content || '');
+    if (!txt.trim()) return;
+    const id = `cap_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    await writeIDB(IDB_STORE, { id, type: 'capsule', name, content: txt, updated_at: Date.now() });
+    capsules.push({ id, name, size: txt.length, snippet: txt.slice(0, 260), time: new Date().toISOString() });
+    try { localStorage.setItem(K_CAPS, JSON.stringify(capsules)); } catch (_) {}
+    updateMemoryBadges();
+  };
+
+  const ingestFiles = async (fileList, asFolder = false, notifyChat = false) => {
+    const arr = Array.from(fileList || []);
+    if (!arr.length) return '';
+    let summary = '';
+    if (arr.length === 1 && /\.json$/i.test(arr[0].name) && !asFolder) {
+      try {
+        const j = JSON.parse(await arr[0].text());
+        if (j?.schema === 'seVen.analyzer.5d.v1' && j?.dimensions) {
+          await writeIDB(IDB_PKG_STORE, j);
+          factoryPackages = await getAllIDB(IDB_PKG_STORE);
+          summary = `Imported 5-in-1 Package "${j.source?.filename || arr[0].name}" into seVenDB.`;
+        } else {
+          const kb = Array.isArray(j) ? j : (Array.isArray(j?.sovereign_capsules_kb) ? j.sovereign_capsules_kb : (j?.content || j?.text ? [j] : []));
+          let count = 0;
+          for (const item of kb) {
+            const body = item?.content || item?.text || item?.snippet || '';
+            if (body) { await addCapsule(item.name || item.title || arr[0].name, body); count++; }
+          }
+          if (Array.isArray(j?.chat_sessions)) { mergeIncomingSessions(j.chat_sessions); saveMemory(); }
+          summary = `Imported ${count} capsule(s) from "${arr[0].name}" into seVenDB.`;
+        }
+      } catch (_) {}
+    }
+    if (!summary && (asFolder || arr.length > 1)) {
+      const textExt = /\.(txt|md|json|csv|html|htm|js|ts|tsx|py|swift|css|xml|yaml|yml|log|env|sh)$/i;
+      const chunks = [];
+      for (const f of arr.slice(0, 80)) {
+        if (!textExt.test(f.name) && !(f.type || '').startsWith('text/')) continue;
+        try { chunks.push(`=== FILE: ${f.webkitRelativePath || f.name} ===\n${(await f.text()).slice(0, 12000)}`); } catch (_) {}
+      }
+      if (chunks.length) {
+        const folderName = (arr[0].webkitRelativePath || '').split('/')[0] || 'Folder';
+        await addCapsule(`Folder: ${folderName} (${chunks.length} files)`, chunks.join('\n\n'));
+        summary = `Ingested folder "${folderName}" (${chunks.length} files) into seVenDB.`;
+      }
+    }
+    if (!summary) {
+      const single = arr[0];
+      const txt = await single.text().catch(() => '');
+      await addCapsule(`File: ${single.name}`, txt);
+      summary = `Saved "${single.name}" (${txt.length.toLocaleString()} chars) as a memory capsule in seVenDB.`;
+    }
+    if (notifyChat && summary) {
+      messages.push({ id: `local-mem-${Date.now()}`, roomId, senderId: 'system-memory', text: summary, createdAt: Date.now(), status: 'read' });
+      renderMessages();
+    }
+    if ($('vault-modal').classList.contains('open')) {
+      $('vault-status').textContent = summary;
+      $('vault-status').style.display = 'block';
+      renderVault();
+    }
+    return summary;
+  };
+
+  const exportAllMemory = async () => {
+    const fullCaps = [];
+    for (const c of capsules) {
+      const rec = await readIDB(IDB_STORE, c.id);
+      fullCaps.push({ ...c, content: rec?.content || c.snippet || '' });
+    }
+    const pkgs = await getAllIDB(IDB_PKG_STORE);
+    const payload = { sovereign_capsules_kb: fullCaps, analyzer_packages: pkgs, chat_sessions: sessions, exported_at: new Date().toISOString(), system_version: 'v4.4.0-seVenDB' };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ai7_seVenDB_memory_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const renderVault = () => {
+    const list = $('vault-list');
+    const q = $('vault-search').value.trim().toLowerCase();
+    list.innerHTML = '';
+
+    if (vaultTab === 'capsules') {
+      const items = capsules.filter(c => !q || `${c.name} ${c.snippet}`.toLowerCase().includes(q)).slice().reverse();
+      if (!items.length) {
+        list.innerHTML = '<div class="card" style="text-align:center;font-size:12px;color:var(--muted);">No capsules saved yet. Attach a file, ingest a folder, or drop files anywhere onto Ai7.</div>';
+        return;
+      }
+      for (const c of items) {
+        const card = document.createElement('div');
+        card.className = 'cap-card';
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+        const title = document.createElement('div');
+        title.innerHTML = `<strong style="font-size:12px;">${esc(c.name)}</strong><div style="font-size:10px;color:var(--muted);font-family:var(--mono);">${((c.size || 0) / 1024).toFixed(1)} KB</div>`;
+        const btns = document.createElement('div');
+        btns.style.cssText = 'display:flex;gap:5px;';
+        const share = document.createElement('button');
+        share.className = 'btn btn-outline btn-sm';
+        share.textContent = 'Share';
+        share.onclick = async () => {
+          const rec = await readIDB(IDB_STORE, c.id);
+          const body = rec?.content || c.snippet || '';
+          $('vault-modal').classList.remove('open');
+          const msg = { id: `msg-${Date.now()}`, roomId, senderId: user.id, senderName: user.name, senderAvatar: user.avatar, text: `[Memory Capsule: ${c.name}]\n\n${body.slice(0, 2000)}`, createdAt: Date.now(), status: 'sent' };
+          sendPacket({ type: 'send_message', roomId, message: msg });
+        };
+        const del = document.createElement('button');
+        del.className = 'btn btn-danger btn-sm';
+        del.textContent = 'Delete';
+        del.onclick = async () => {
+          const db = await openDB();
+          if (db && db.objectStoreNames.contains(IDB_STORE)) db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).delete(c.id);
+          capsules = capsules.filter(x => x.id !== c.id);
+          try { localStorage.setItem(K_CAPS, JSON.stringify(capsules)); } catch (_) {}
+          updateMemoryBadges();
+          renderVault();
+        };
+        btns.append(share, del);
+        top.append(title, btns);
+        const snip = document.createElement('div');
+        snip.className = 'cap-snippet';
+        snip.textContent = c.snippet || '';
+        card.append(top, snip);
+        list.appendChild(card);
+      }
+    } else if (vaultTab === 'sessions') {
+      const items = sessions.filter(s => !q || `${s.title} ${s.roomId || ''}`.toLowerCase().includes(q));
+      for (const s of items) {
+        const card = document.createElement('div');
+        card.className = 'cap-card';
+        const code = s.roomId || s.id.replace(/^room_/, '');
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+        const title = document.createElement('div');
+        title.innerHTML = `<strong style="font-size:12px;">${esc(s.title)}</strong> <span style="font-family:var(--mono);font-size:10px;background:var(--bg);padding:2px 6px;border-radius:6px;">#${esc(code)}</span><div style="font-size:10.5px;color:var(--muted);">${s.messages?.length || 0} saved message(s)</div>`;
+        const btns = document.createElement('div');
+        btns.style.cssText = 'display:flex;gap:5px;';
+        const openB = document.createElement('button');
+        openB.className = 'btn btn-primary btn-sm';
+        openB.textContent = 'Open';
+        openB.onclick = () => { $('vault-modal').classList.remove('open'); selectRoom(code, s.title); };
+        const delB = document.createElement('button');
+        delB.className = 'btn btn-danger btn-sm';
+        delB.textContent = 'Delete';
+        delB.onclick = () => {
+          sessions = sessions.filter(x => x.id !== s.id);
+          if (!sessions.length) sessions = [{ id: 'room_' + roomId, roomId, title: roomName, updated_at: Date.now(), messages: [] }];
+          saveMemory();
+          renderVault();
+        };
+        btns.append(openB, delB);
+        top.append(title, btns);
+        card.appendChild(top);
+        list.appendChild(card);
+      }
+    } else {
+      const items = factoryPackages.filter(p => !q || JSON.stringify(p).toLowerCase().includes(q)).slice().reverse();
+      if (!items.length) {
+        list.innerHTML = '<div class="card" style="text-align:center;font-size:12px;color:var(--muted);">No 5-in-1 packages stored yet. Forward any message or click 🏭 Factory 5D to create one.</div>';
+        return;
+      }
+      for (const p of items) {
+        const card = document.createElement('div');
+        card.className = 'cap-card';
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+        const title = document.createElement('div');
+        title.innerHTML = `<strong style="font-size:12px;">🏭 ${esc(p.source?.filename || p.id)}</strong><div style="font-size:10px;color:var(--muted);font-family:var(--mono);">${p.source?.words || 0} words • 5 dimensions</div>`;
+        const openBtn = document.createElement('button');
+        openBtn.className = 'btn btn-primary btn-sm';
+        openBtn.textContent = 'Inspect 5D';
+        openBtn.onclick = () => { $('vault-modal').classList.remove('open'); openFactoryModal(p); };
+        top.append(title, openBtn);
+        const snip = document.createElement('div');
+        snip.className = 'cap-snippet';
+        snip.textContent = (p.dimensions?.executive?.content || JSON.stringify(p.dimensions || {})).slice(0, 220);
+        card.append(top, snip);
+        list.appendChild(card);
+      }
+    }
+  };
+
+  // =========================================================================
+  // SECTOR 08.B : 5-IN-1 FACTORY ENGINE (seVen.analyzer.5d.v1) & AI AGENT
+  // =========================================================================
+  let inspectedPkg = null;
+  const openFactoryModal = (pkg, dimKey = 'chat_arc') => {
+    inspectedPkg = pkg;
+    $('factory-pkg-meta').textContent = `${pkg.source?.filename || pkg.id} • ${pkg.source?.words || 0} words • ${pkg.generatedAt?.slice(0, 16) || ''}`;
+    $('factory-dim-content').textContent = pkg.dimensions?.[dimKey]?.content || 'No data for this dimension.';
+    $('factory-dim-tabs').querySelectorAll('button').forEach(b => {
+      b.className = `btn btn-sm ${b.dataset.dim === dimKey ? 'btn-primary' : 'btn-outline'}`;
+    });
+    $('factory-modal').classList.add('open');
+  };
+  $('close-factory-modal').onclick = () => $('factory-modal').classList.remove('open');
+  $('factory-dim-tabs').querySelectorAll('button').forEach(b => {
+    b.onclick = () => { if (inspectedPkg) openFactoryModal(inspectedPkg, b.dataset.dim); };
+  });
+  $('factory-dl-btn').onclick = () => {
+    if (!inspectedPkg) return;
+    const blob = new Blob([JSON.stringify(inspectedPkg, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `seVen_5d_${inspectedPkg.id}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const buildFactory5DPackage = (rawText, sourceName = 'notebook_thread') => {
+    const clean = String(rawText || '').trim();
+    const lines = clean.split(/\r?\n/).filter(l => l.trim());
+    const words = clean.toLowerCase().match(/[\p{L}\p{N}_-]{2,}/gu) || [];
+    const stop = new Set(['the', 'and', 'for', 'that', 'with', 'this', 'from', 'are', 'was', 'you', 'your', 'not', 'have', 'can', 'will', 'all', 'but', 'into', 'our', 'about']);
+    const freq = new Map();
+    const bigrams = new Map();
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      if (!stop.has(w)) freq.set(w, (freq.get(w) || 0) + 1);
+      if (i + 1 < words.length && !stop.has(w) && !stop.has(words[i + 1])) {
+        const bg = `${w} ${words[i + 1]}`;
+        bigrams.set(bg, (bigrams.get(bg) || 0) + 1);
+      }
+    }
+    const topWords = Array.from(freq.entries()).sort((a, b) => b[1] - a[1]).slice(0, 12);
+    const topBigrams = Array.from(bigrams.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const numbers = Array.from(new Set(clean.match(/\b\d+(?:[.,]\d+)?%?\b/g) || [])).slice(0, 20);
+    const speakers = new Map();
+    for (const ln of lines) {
+      const m = ln.match(/^([^:]{2,28}):\s+/);
+      if (m) speakers.set(m[1].trim(), (speakers.get(m[1].trim()) || 0) + 1);
+    }
+    const actionLines = lines.filter(l => /\b(need|must|should|add|create|build|send|call|password|link|lock|verify|export|share|todo|action|decision)\b/i.test(l)).slice(0, 10);
+    const uniqueVocab = new Set(words).size;
+    const lexDiv = words.length ? Math.round((uniqueVocab / words.length) * 100) : 0;
+
+    return {
+      schema: 'seVen.analyzer.5d.v1',
+      id: `ana_pkg_${Date.now()}`,
+      generatedAt: new Date().toISOString(),
+      source: { filename: sourceName, chars: clean.length, words: words.length, lines: lines.length },
+      dimensions: {
+        chat_arc: {
+          title: 'Dialogue Arc',
+          content: `## 💬 Dialogue & Sequence Arc\n\n### Speakers / Actors:\n${speakers.size ? Array.from(speakers.entries()).map(([k, v]) => `• **${k}**: ${v} entries`).join('\n') : '• Single Notebook Author'}\n\n### Sequence Stages:\n${lines.slice(0, 6).map((l, i) => `• **[Stage ${i + 1}]:** ${l.slice(0, 180)}`).join('\n')}`
+        },
+        executive: {
+          title: 'Executive Summary',
+          content: `## ⚡ Executive Summary (${words.length} words / ${lines.length} lines)\n\n### Core Highlights:\n${lines.slice(0, 5).map((l, i) => `${i + 1}. ${l.slice(0, 200)}`).join('\n')}\n\n### Top Themes:\n${topWords.slice(0, 8).map(([w, c]) => `• **${w}** (${c})`).join(' | ')}\n\n### Repeated Phrases:\n${topBigrams.map(([b, c]) => `• "${b}" (${c}x)`).join('\n') || 'None'}`
+        },
+        deep: {
+          title: 'Structural Breakdown',
+          content: `## 🧬 Structural Breakdown & Metrics\n\n• Lexical Diversity: **${lexDiv}%**\n• Total Words: **${words.length}**\n• Unique Vocabulary: **${uniqueVocab}**\n• Non-empty Lines: **${lines.length}**\n• Total Characters: **${clean.length}**\n\n### Key Statistical Terms:\n${topWords.map(([w, c], i) => `${String(i + 1).padStart(2, '0')}. ${w} — ${c} (${words.length ? ((c / words.length) * 100).toFixed(1) : 0}%)`).join('\n')}`
+        },
+        actions: {
+          title: 'Actions & Decisions',
+          content: `## 📋 Extracted Actions & Decisions\n\n${actionLines.length ? actionLines.map((l, i) => `${i + 1}. ${l}`).join('\n') : 'No explicit action directives detected in this text.'}`
+        },
+        entities: {
+          title: 'Entities & Numbers',
+          content: `## 🔍 Extracted Entities & Numbers\n\n### Observed Numbers / Codes:\n${numbers.length ? numbers.map(n => `\`${n}\``).join(' • ') : 'None'}\n\n### High-Weight Concepts:\n${topWords.slice(0, 10).map(([w, c]) => `• **${w}** (${c} occurrences)`).join('\n')}`
+        }
+      }
+    };
+  };
+
+  const forwardToFactory = async (rawText, sourceName) => {
+    const content = String(rawText || '').trim();
+    if (!content) return showToast('Nothing to send to the 5-in-1 Factory yet.');
+    const pkg = buildFactory5DPackage(content, sourceName || `${roomId}_thread`);
+    await writeIDB(IDB_PKG_STORE, pkg);
+    factoryPackages = await getAllIDB(IDB_PKG_STORE);
+    updateMemoryBadges();
+    openFactoryModal(pkg, 'executive');
+    messages.push({
+      id: `local-mem-${Date.now()}`,
+      roomId,
+      senderId: 'system-memory',
+      text: `5-in-1 Factory generated package "${pkg.source.filename}" (${pkg.source.words} words) and stored it in seVenDB analyzer_packages.`,
+      createdAt: Date.now(),
+      status: 'read'
+    });
+    renderMessages();
+    showToast('🏭 5-in-1 Factory Package saved to seVenDB!');
+  };
+
+  $('hdr-factory-btn').onclick = () => {
+    const transcript = messages
+      .filter(m => m.text && m.status !== 'destroyed' && m.senderId !== 'system-memory')
+      .map(m => `${m.senderName || 'User'}: ${m.text}`)
+      .join('\n');
+    forwardToFactory(transcript, `${roomId}_notebook`);
+  };
+
+  const askAiAgent = async (promptText, postUserMsg = true) => {
+    const q = String(promptText || '').trim();
+    if (!q) return;
+    if (postUserMsg) {
+      const userMsg = {
+        id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        roomId, senderId: user.id, senderName: user.name, senderAvatar: user.avatar,
+        text: q, createdAt: Date.now(), status: 'sent'
+      };
+      await sendPacket({ type: 'send_message', roomId, message: userMsg });
+    }
+
+    const recentHistory = messages.filter(m => m.text && m.status !== 'destroyed' && m.senderId !== 'system-memory').slice(-12);
+    const capSnippet = capsules.slice(-3).map(c => `[Capsule ${c.name}]: ${c.snippet}`).join('\n');
+    const pkgSnippet = factoryPackages.slice(-2).map(p => `[Factory ${p.source?.filename}]: ${p.dimensions?.executive?.content?.slice(0, 300)}`).join('\n');
+    const contextText = [capSnippet, pkgSnippet].filter(Boolean).join('\n\n');
+
+    let reply = '';
+    let agentLabel = 'Ai7 Agent';
+    // 1. Server-side Gemini API (when Node server.ts + GEMINI_API_KEY active)
+    if (serverHealth.ok && serverHealth.aiAvailable) {
+      try {
+        const res = await fetch('/api/ai/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: q, history: recentHistory, contextText, mode: roomId === 'NOTEBOOK' ? 'notebook' : 'chat' })
+        });
+        const j = await res.json();
+        if (res.ok && j?.ok && j.reply) {
+          reply = j.reply;
+          agentLabel = `Ai7 Agent (${j.model || 'gemini-4-hydrogen'})`;
+        }
+      } catch (_) {}
+    }
+
+    // 2. Local loopback LLM (:7777) if running locally alongside user's Mac/PC
+    if (!reply && /^https?:\/\/(127\.0\.0\.1|localhost)/i.test(window.location.origin)) {
+      try {
+        const r = await fetch('http://127.0.0.1:7777/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: [{ role: 'system', content: contextText || 'You are Ai7 Notebook Assistant.' }, { role: 'user', content: q }], max_tokens: 400 })
+        });
+        const j = await r.json();
+        const txt = j?.choices?.[0]?.message?.content;
+        if (r.ok && txt) { reply = txt; agentLabel = 'Local Brain (:7777)'; }
+      } catch (_) {}
+    }
+
+    // 3. Offline / Static Vercel fallback: Real seVenDB + 5-in-1 Factory context retrieval (Zero Mocking)
+    if (!reply) {
+      const qToks = q.toLowerCase().split(/\s+/).filter(t => t.length > 2);
+      const hitCap = capsules.find(c => qToks.some(t => `${c.name} ${c.snippet}`.toLowerCase().includes(t)));
+      const pkg = buildFactory5DPackage(recentHistory.map(m => `${m.senderName}: ${m.text}`).join('\n') + `\nUser: ${q}`, `${roomId}_ai_context`);
+      await writeIDB(IDB_PKG_STORE, pkg);
+      factoryPackages = await getAllIDB(IDB_PKG_STORE);
+      updateMemoryBadges();
+      agentLabel = 'seVenDB + 5-in-1 Factory';
+      reply = `Stored in seVenDB & analyzed via 5-in-1 Factory (${pkg.source.words} words).\n\n${pkg.dimensions.actions.content}\n${hitCap ? `\nMatched Capsule "${hitCap.name}":\n${hitCap.snippet}` : ''}`;
+    }
+
+    const aiMsg = {
+      id: `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      roomId,
+      senderId: 'ai-agent',
+      senderName: agentLabel,
+      senderAvatar: '✨',
+      text: reply,
+      createdAt: Date.now(),
+      status: 'read'
+    };
+    sendPacket({ type: 'send_message', roomId, message: aiMsg });
+  };
+
+  const setVaultTab = (tab) => {
+    vaultTab = tab;
+    $('tab-capsules').className = `btn btn-sm ${tab === 'capsules' ? 'btn-primary' : 'btn-outline'}`;
+    $('tab-sessions').className = `btn btn-sm ${tab === 'sessions' ? 'btn-primary' : 'btn-outline'}`;
+    $('tab-factory').className = `btn btn-sm ${tab === 'factory' ? 'btn-primary' : 'btn-outline'}`;
+    renderVault();
+  };
+  $('tab-capsules').onclick = () => setVaultTab('capsules');
+  $('tab-sessions').onclick = () => setVaultTab('sessions');
+  $('tab-factory').onclick = () => setVaultTab('factory');
+  $('vault-search').oninput = renderVault;
+
+  $('open-vault-btn').onclick = () => { $('vault-status').style.display = 'none'; $('vault-modal').classList.add('open'); renderVault(); };
+  $('hdr-vault-btn').onclick = () => { $('vault-status').style.display = 'none'; $('vault-modal').classList.add('open'); renderVault(); };
+  $('close-vault-modal').onclick = () => $('vault-modal').classList.remove('open');
+  $('vault-sync-btn').onclick = syncMemoryAll;
+  $('sync-mem-btn').onclick = syncMemoryAll;
+  $('export-mem-btn').onclick = exportAllMemory;
+  $('v-export-json').onclick = exportAllMemory;
+
+  $('attach-mem-btn').onclick = () => $('hidden-mem-file').click();
+  $('hidden-mem-file').onchange = async (e) => { await ingestFiles(e.target.files, false, true); e.target.value = ''; };
+  $('v-attach-file').onclick = () => $('v-file-in').click();
+  $('v-file-in').onchange = async (e) => { await ingestFiles(e.target.files, false, false); e.target.value = ''; };
+  $('v-attach-folder').onclick = () => $('v-folder-in').click();
+  $('v-folder-in').onchange = async (e) => { await ingestFiles(e.target.files, true, false); e.target.value = ''; };
+  $('v-import-json').onclick = () => $('v-json-in').click();
+  $('v-json-in').onchange = async (e) => { await ingestFiles(e.target.files, false, false); e.target.value = ''; };
+
+  // Global Drag & Drop
+  document.addEventListener('dragover', (e) => { e.preventDefault(); $('drop-overlay').classList.add('open'); });
+  document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop-overlay').classList.remove('open'); });
+  document.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    $('drop-overlay').classList.remove('open');
+    if (e.dataTransfer?.files?.length) await ingestFiles(e.dataTransfer.files, e.dataTransfer.files.length > 1, true);
+  });
+
+  // Online / Offline Banner & PWA Install
+  const syncNetBanner = () => {
+    $('offline-banner').classList.toggle('open', !navigator.onLine);
+    updateConnectionUI();
+  };
+  window.addEventListener('online', syncNetBanner);
+  window.addEventListener('offline', syncNetBanner);
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    $('pwa-install-btn').style.display = 'inline-flex';
+  });
+  $('pwa-install-btn').onclick = async () => {
+    if (!deferredPrompt) return;
+    await deferredPrompt.prompt();
+    deferredPrompt = null;
+    $('pwa-install-btn').style.display = 'none';
+  };
+
+  // =========================================================================
+  // BOOTSTRAP & GLOBAL EXTENSION BUS (AI7_HOOKS)
+  // =========================================================================
+  window.AI7_HOOKS = {
+    getUser: () => ({ ...user }),
+    getRoomState: () => ({ roomId, roomName, locked: Boolean(roomLockHashes[roomId]), activeUsers: [...activeUsers], messagesCount: messages.length }),
+    getMessages: () => [...messages],
+    getMemoryStats: () => ({ capsules: capsules.length, sessions: sessions.length, packages: factoryPackages.length, lastUpdatedAt }),
+    forwardToFactory,
+    askAiAgent,
+    startVoiceCall,
+    sendPacket
+  };
+
+  updateIdentityUI();
+  updateMemoryBadges();
+  const initialLocked = urlParams.get('locked') === '1' || Boolean(roomLockHashes[roomId]);
+  $('hdr-room-name').textContent = (initialLocked ? '🔒 ' : '') + roomName;
+  $('hdr-room-id').textContent = `#${roomId}`;
+  messages = loadRoomCachedMessages(roomId);
+  activeUsers = [user];
+  renderRooms();
+  renderMessages();
+  renderHeaderUsers();
+  syncMemoryAll();
+  initWebSocket();
+  initPeerRoom();
+  initVoiceCallSignaling();
+  if (initialLocked && !roomPasswords[roomId]) openUnlockModal();
+})();
+</script>
+</body>
+</html>
